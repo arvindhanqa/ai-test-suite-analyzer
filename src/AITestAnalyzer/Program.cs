@@ -1156,7 +1156,7 @@ namespace AITestAnalyzer
                 else
                 {
                     (quality, tokens) = await aiAnalyzer.AnalyzeTestQualityAsync(testCase);
-                    if (!quality.StartsWith(Constants.RESULT_ERROR_PREFIX, StringComparison.Ordinal))
+                    if (ResultCachePolicy.IsCacheable(quality))
                         cache.AddToCache(testCase.TestId, hash, quality, "", tokens);
                     apiCalls++;
                     await Task.Delay(Constants.RETRY_DELAY_MS, _cts.Token)
@@ -1202,7 +1202,7 @@ namespace AITestAnalyzer
                     quality = reqFeedback;
                     coverage = string.Join(", ", coverageIds);
                     tokens = tokensUsed;
-                    if (!quality.StartsWith(Constants.RESULT_ERROR_PREFIX, StringComparison.Ordinal))
+                    if (ResultCachePolicy.IsCacheable(quality))
                         cache.AddToCache(testCase.TestId, baHash, quality, coverage, tokens);
                     apiCalls++;
                     await Task.Delay(1000);

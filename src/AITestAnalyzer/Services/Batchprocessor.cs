@@ -236,8 +236,7 @@ namespace AITestAnalyzer.Services
                     {
                         (quality, coverage, tokens) = await CallAIAsync(aiAnalyzer, testCase, requirements, analysisMode);
 
-                        if (useCache && cache != null &&
-                            !quality.StartsWith(Constants.RESULT_ERROR_PREFIX, StringComparison.Ordinal))
+                        if (useCache && cache != null && ResultCachePolicy.IsCacheable(quality))
                         {
                             cache.AddToCache(testCase.TestId, cacheHash, quality, coverage, tokens);
                         }
