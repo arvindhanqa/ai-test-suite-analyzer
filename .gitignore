@@ -69,3 +69,4 @@ test_analysis_cache.json
 
 # Demo video files
 *.mp4
+!src/AITestAnalyzer.IntegrationTests/TestData/*.xlsx
