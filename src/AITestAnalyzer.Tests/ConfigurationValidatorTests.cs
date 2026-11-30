@@ -6,12 +6,47 @@ using AITestAnalyzer.Models;
 
 namespace AITestAnalyzer.Tests
 {
-    public class ConfigurationValidatorTests
+    public class ConfigurationValidatorTests : IDisposable
     {
         // Static constructor runs ONCE before any tests
         static ConfigurationValidatorTests()
         {
             ExcelPackage.License.SetNonCommercialPersonal("Aravindhan Rajasekaran");
+        }
+
+        private readonly List<string> _tempFiles = new();
+
+        // Builds a small two-sheet workbook in the temp folder, so tests never
+        // depend on a machine-specific path or a committed fixture.
+        private string CreateTempWorkbook()
+        {
+            string path = Path.Combine(Path.GetTempPath(), $"cfgvalidator_{Guid.NewGuid():N}.xlsx");
+
+            using (var package = new ExcelPackage())
+            {
+                foreach (var name in new[] { "Sheet1", "Sheet2" })
+                {
+                    var ws = package.Workbook.Worksheets.Add(name);
+                    ws.Cells[1, 1].Value = "Test ID";
+                    ws.Cells[1, 2].Value = "Feature";
+                    ws.Cells[2, 1].Value = "TC-001";
+                    ws.Cells[2, 2].Value = "Login";
+                }
+                package.SaveAs(new FileInfo(path));
+            }
+
+            _tempFiles.Add(path);
+            return path;
+        }
+
+        public void Dispose()
+        {
+            foreach (var file in _tempFiles)
+            {
+                try
+                { File.Delete(file); }
+                catch { /* best effort */ }
+            }
         }
 
         // Helper method to create Configuration objects for testing
@@ -123,7 +158,7 @@ namespace AITestAnalyzer.Tests
             var config = CreateConfiguration("sk-short");  // Too short (< 40 chars)
             var promptConfig = CreatePromptConfig();
             var validator = new ConfigurationValidator(config, promptConfig);
-
+            string testExcelPath = CreateTempWorkbook();
             // ACT
             ValidationResult result = validator.ValidateApiKey();
 
@@ -140,7 +175,7 @@ namespace AITestAnalyzer.Tests
             var config = CreateConfiguration("sk-1234567890abcdefghijklmnopqrstuvwxyz123456");
             var promptConfig = CreatePromptConfig();
             var validator = new ConfigurationValidator(config, promptConfig);
-
+            string testExcelPath = CreateTempWorkbook();
             // ACT
             ValidationResult result = validator.ValidateApiKey();
 
