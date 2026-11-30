@@ -158,7 +158,6 @@ namespace AITestAnalyzer.Tests
             var config = CreateConfiguration("sk-short");  // Too short (< 40 chars)
             var promptConfig = CreatePromptConfig();
             var validator = new ConfigurationValidator(config, promptConfig);
-            string testExcelPath = CreateTempWorkbook();
             // ACT
             ValidationResult result = validator.ValidateApiKey();
 
@@ -175,7 +174,6 @@ namespace AITestAnalyzer.Tests
             var config = CreateConfiguration("sk-1234567890abcdefghijklmnopqrstuvwxyz123456");
             var promptConfig = CreatePromptConfig();
             var validator = new ConfigurationValidator(config, promptConfig);
-            string testExcelPath = CreateTempWorkbook();
             // ACT
             ValidationResult result = validator.ValidateApiKey();
 
@@ -193,7 +191,7 @@ namespace AITestAnalyzer.Tests
             var config = CreateConfiguration("sk-1234567890abcdefghijklmnopqrstuvwxyz123456");
             var promptConfig = CreatePromptConfig();
             var validator = new ConfigurationValidator(config, promptConfig);
-            string testExcelPath = @"C:\Projects\ai-test-analyzer\ai-test-suite-analyzer\data\test_cases_shopease.xlsx";
+            string testExcelPath = CreateTempWorkbook();
 
             // ACT
             ValidationResult result = validator.ValidateWorksheetIndex(testExcelPath, worksheetIndex);
@@ -210,13 +208,13 @@ namespace AITestAnalyzer.Tests
             var config = CreateConfiguration("sk-1234567890abcdefghijklmnopqrstuvwxyz123456");
             var promptConfig = CreatePromptConfig();
             var validator = new ConfigurationValidator(config, promptConfig);
-            string testExcelPath = @"C:\Projects\ai-test-analyzer\ai-test-suite-analyzer\data\test_cases_shopease.xlsx";
+            string testExcelPath = CreateTempWorkbook();
 
             // ACT
             ValidationResult result = validator.ValidateWorksheetIndex(testExcelPath, 0);  // Sheet 1 (index 0)
 
             // ASSERT
-            result.IsValid.Should().BeTrue($"index 0 should exist in the test file, but got: {result.ErrorMessage}");
+            result.IsValid.Should().BeTrue("because index 0 should exist in the test file");
             result.DetailedInfo.Should().Contain("Sheet");
         }
     }
