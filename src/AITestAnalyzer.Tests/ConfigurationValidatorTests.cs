@@ -216,7 +216,7 @@ namespace AITestAnalyzer.Tests
             ValidationResult result = validator.ValidateWorksheetIndex(testExcelPath, 0);  // Sheet 1 (index 0)
 
             // ASSERT
-            result.IsValid.Should().BeTrue("because index 0 should exist in the test file");
+            result.IsValid.Should().BeTrue($"index 0 should exist in the test file, but got: {result.ErrorMessage}");
             result.DetailedInfo.Should().Contain("Sheet");
         }
     }
