@@ -7,7 +7,6 @@ namespace AITestAnalyzer.Services
     public enum ArchPlanDecision
     {
         Accept,
-        Edit,
         Back
     }
 
@@ -118,12 +117,6 @@ namespace AITestAnalyzer.Services
                         RequirementsSource = requirementsSource,
                         GeneratedAt = DateTime.UtcNow
                     };
-
-                case ArchPlanDecision.Edit:
-                    plan = await RunEditModeAsync(plan);
-                    DisplayArchitecturePlan(plan);
-                    return await RunGenerationAsync(
-                        plan, requirementsMarkdown, requirementsSource, cancellationToken);
 
                 case ArchPlanDecision.Accept:
                 default:
@@ -302,8 +295,6 @@ namespace AITestAnalyzer.Services
                 {
                     case "A":
                         return ArchPlanDecision.Accept;
-                    case "E":
-                        return ArchPlanDecision.Edit;
                     case "B":
                         return ArchPlanDecision.Back;
                     default:
