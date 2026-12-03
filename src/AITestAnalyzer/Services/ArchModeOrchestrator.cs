@@ -312,7 +312,7 @@ namespace AITestAnalyzer.Services
 
             Console.WriteLine("\nSECTION COVERAGE PLAN");
             Console.WriteLine(new string('─', 72));
-            Console.WriteLine($"{"Section",-30} {"Prefix",-8} {"SubTopics",-10} {"Tests",-7} {"Risk",-6}");
+            Console.WriteLine($"{"Section",-30} {"Prefix",-8} {"SubTopics",-10} {"Est. Tests",-11} {"Risk",-6}");
             Console.WriteLine(new string('─', 72));
 
             foreach (var section in plan.Sections)
