@@ -319,7 +319,7 @@ namespace AITestAnalyzer.Services
             {
                 Console.WriteLine(
                     $"{section.SectionName,-30} {section.TestIdPrefix,-8} " +
-                    $"{section.SubTopics.Count,-10} {section.TotalRecommended,-7} " +
+                    $"{section.SubTopics.Count,-10} {section.TotalRecommended,-11} " +
                     $"{section.RiskLevel,-6}");
 
                 foreach (var sub in section.SubTopics)
