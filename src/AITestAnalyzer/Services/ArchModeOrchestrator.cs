@@ -327,7 +327,7 @@ namespace AITestAnalyzer.Services
             }
 
             Console.WriteLine(new string('─', 72));
-            Console.WriteLine($"Total section tests: {plan.TotalSectionTests}");
+            Console.WriteLine($"Estimated section tests: {plan.TotalSectionTests}");
 
             Console.WriteLine("\nINTEGRATION FLOWS");
             Console.WriteLine(new string('─', 72));
