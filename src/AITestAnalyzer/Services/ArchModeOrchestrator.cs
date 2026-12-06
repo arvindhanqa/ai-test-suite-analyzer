@@ -331,7 +331,7 @@ namespace AITestAnalyzer.Services
 
             Console.WriteLine("\nINTEGRATION FLOWS");
             Console.WriteLine(new string('─', 72));
-            Console.WriteLine($"{"Flow",-35} {"Sections",-25} {"Tests",-5}");
+            Console.WriteLine($"{"Flow",-35} {"Sections",-25} {"Est. Tests",-5}");
             Console.WriteLine(new string('─', 72));
 
             foreach (var flow in plan.IntegrationFlows)
