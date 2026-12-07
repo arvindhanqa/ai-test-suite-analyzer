@@ -342,7 +342,7 @@ namespace AITestAnalyzer.Services
             }
 
             Console.WriteLine(new string('─', 72));
-            Console.WriteLine($"Total integration tests: {plan.TotalIntegrationTests}");
+            Console.WriteLine($"Estimated integration tests: {plan.TotalIntegrationTests}");
             Console.WriteLine(
                 $"\nGRAND TOTAL: {plan.TotalSectionTests + plan.TotalIntegrationTests} tests\n");
         }
