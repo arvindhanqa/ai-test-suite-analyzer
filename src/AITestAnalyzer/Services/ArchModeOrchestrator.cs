@@ -345,6 +345,7 @@ namespace AITestAnalyzer.Services
             Console.WriteLine($"Estimated integration tests: {plan.TotalIntegrationTests}");
             Console.WriteLine(
                 $"\nESTIMATED TOTAL: {plan.TotalSectionTests + plan.TotalIntegrationTests} tests");
+            Console.WriteLine("Estimates only. Actual counts depend on the requirements text and may differ.\n");
         }
     }
 }
