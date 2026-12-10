@@ -298,7 +298,7 @@ namespace AITestAnalyzer.Services
                     case "B":
                         return ArchPlanDecision.Back;
                     default:
-                        Console.WriteLine("Invalid input. Please enter A, E, or B.");
+                        Console.WriteLine("Invalid input. Please enter A or B.");
                         break;
                 }
             }
