@@ -282,7 +282,6 @@ namespace AITestAnalyzer.Services
         {
             Console.WriteLine("Review the plan above and choose an option:");
             Console.WriteLine("  [A] Accept — start generating test cases");
-            Console.WriteLine("  [E] Edit   — adjust section test counts");
             Console.WriteLine("  [B] Back   — return to main menu");
             Console.WriteLine();
 
