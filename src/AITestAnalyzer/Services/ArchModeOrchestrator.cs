@@ -190,11 +190,6 @@ namespace AITestAnalyzer.Services
                     $"{oldTotal} → {newCount} tests.");
             }
 
-            Console.WriteLine(
-                $"\n📋 Final plan: {plan.TotalSectionTests} section tests + " +
-                $"{plan.TotalIntegrationTests} integration tests = " +
-                $"{plan.TotalSectionTests + plan.TotalIntegrationTests} total.");
-
             return Task.FromResult(plan);
         }
 
