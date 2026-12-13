@@ -166,28 +166,6 @@ namespace AITestAnalyzer.Services
 
                 Console.Write($"\nEnter new total test count for this section " +
                               $"(or press Enter to keep {section.TotalRecommended}): ");
-
-                var countInput = Console.ReadLine()?.Trim();
-
-                if (string.IsNullOrWhiteSpace(countInput))
-                {
-                    Console.WriteLine("No change made.");
-                    continue;
-                }
-
-                if (!int.TryParse(countInput, out var newCount) || newCount < 1)
-                {
-                    Console.WriteLine("Invalid number. No change made.");
-                    continue;
-                }
-
-                var oldTotal = section.TotalRecommended;
-                section.TotalRecommended = newCount;
-                plan.TotalSectionTests = plan.Sections.Sum(s => s.TotalRecommended);
-
-                Console.WriteLine(
-                    $"✅ {section.SectionName} updated: " +
-                    $"{oldTotal} → {newCount} tests.");
             }
 
             return Task.FromResult(plan);
