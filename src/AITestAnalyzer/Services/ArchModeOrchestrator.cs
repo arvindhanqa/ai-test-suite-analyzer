@@ -154,18 +154,6 @@ namespace AITestAnalyzer.Services
                     Console.WriteLine("Invalid input. Enter a section number or D.");
                     continue;
                 }
-
-                var section = plan.Sections[index - 1];
-
-                Console.WriteLine($"\nSection: {section.SectionName}");
-                Console.WriteLine($"Current total: {section.TotalRecommended} tests");
-                Console.WriteLine("Sub-topics:");
-
-                foreach (var sub in section.SubTopics)
-                    Console.WriteLine($"  └─ {sub.SubTopicName,-40} {sub.RecommendedTests}");
-
-                Console.Write($"\nEnter new total test count for this section " +
-                              $"(or press Enter to keep {section.TotalRecommended}): ");
             }
 
             return Task.FromResult(plan);
