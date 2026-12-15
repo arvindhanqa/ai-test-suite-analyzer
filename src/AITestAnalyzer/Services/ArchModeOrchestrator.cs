@@ -138,25 +138,7 @@ namespace AITestAnalyzer.Services
                     Console.WriteLine($"  [{i + 1}] {s.SectionName,-30} " +
                                       $"{s.TotalRecommended} tests ({s.RiskLevel})");
                 }
-
-                Console.WriteLine("  [D] Done editing — proceed to generation");
-                Console.WriteLine(new string('─', 60));
-                Console.Write("Your choice: ");
-
-                var input = Console.ReadLine()?.Trim().ToUpper();
-
-                if (input == "D")
-                    break;
-
-                if (!int.TryParse(input, out var index) ||
-                    index < 1 || index > plan.Sections.Count)
-                {
-                    Console.WriteLine("Invalid input. Enter a section number or D.");
-                    continue;
-                }
             }
-
-            return Task.FromResult(plan);
         }
 
         private async Task<ArchModeResult> RunGenerationAsync( ArchitecturePlan plan, string requirementsMarkdown, string requirementsSource, CancellationToken cancellationToken)
