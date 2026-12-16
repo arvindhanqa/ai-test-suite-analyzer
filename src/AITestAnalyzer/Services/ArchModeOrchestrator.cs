@@ -125,22 +125,6 @@ namespace AITestAnalyzer.Services
             }
         }
 
-        private Task<ArchitecturePlan> RunEditModeAsync(ArchitecturePlan plan)
-        {
-            while (true)
-            {
-                Console.WriteLine("\n✏️  EDIT MODE — Select a section to adjust:");
-                Console.WriteLine(new string('─', 60));
-
-                for (int i = 0; i < plan.Sections.Count; i++)
-                {
-                    var s = plan.Sections[i];
-                    Console.WriteLine($"  [{i + 1}] {s.SectionName,-30} " +
-                                      $"{s.TotalRecommended} tests ({s.RiskLevel})");
-                }
-            }
-        }
-
         private async Task<ArchModeResult> RunGenerationAsync( ArchitecturePlan plan, string requirementsMarkdown, string requirementsSource, CancellationToken cancellationToken)
         {
             var allSectionTests = new List<GeneratedTestCase>();
