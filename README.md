@@ -512,7 +512,7 @@ dotnet run -- --version
 ## 🛠️ Technology Stack
 
 - **Language**: C# (.NET 10.0)
-- **Excel Processing**: EPPlus 7.x
+- **Excel Processing**: EPPlus 8.6.3
 - **AI Integration**: Betalgo.OpenAI 8.7.2
 - **AI Models**: GPT-4o-mini (QA/BA Mode), GPT-4.1-mini (GEN Mode — 1M token context)
 - **Temperature**: 0.2 across all modes
@@ -731,7 +731,7 @@ ai-test-suite-analyzer/
 
 This is a personal project built as part of a 90-day commitment (January 20 - April 19, 2026) — extended to 150 days for v2.0 — to build practical AI-powered tooling and demonstrate the ability to ship complete software from concept to production.
 
-**Status (Day 137)**: v2.0.0 in progress — Phase C (polish + ship). GEN Mode complete: Generate → Critique → Refine loop, auto QA scoring, Excel + JSON output, hash-based caching. 43 tests passing (31 unit + 12 integration). 137 consecutive days of commits — streak unbroken.
+**Status**: v3.0.0 — ARCH Mode shipped on top of GEN Mode. 87 automated tests (75 unit + 12 integration), CI green on every push.
 
 ### Development Progress
 - **Days 1-7**: Foundation — setup, data, Excel processing, OpenAI integration, cost optimization
