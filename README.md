@@ -145,6 +145,25 @@ dotnet run -- --gen-mode
 
 ---
 
+#### ARCH Mode — Full Test Suite from a Requirements Document 🆕
+For Test Architects who need a structured, section-by-section test suite from a whole requirements document.
+
+ARCH Mode reads a requirements `.md`/`.txt` file, plans coverage per section, then generates section tests and cross-section integration tests.
+
+- Analyses the document and shows a coverage plan: sections, sub-topics, risk level, and **estimated** test counts
+- You review the plan, then **[A]ccept** to generate or **[B]ack** to cancel
+- Generates tests one section at a time, then integration tests for flows that span multiple sections
+- Single-section "integration" flows are filtered out automatically
+- Outputs JSON plus an Excel workbook: **Test Suite** (grouped by section), **Plan Summary** (estimated vs generated) and **Run Stats**
+- Error results are never cached; repeat runs reuse valid cached results
+
+Run it:
+```bash
+dotnet run -- --arch-mode
+```
+
+Example from a real run on the ShopEase requirements: 5 sections, 196 test cases generated, ~51K tokens.
+
 ### Core Capabilities
 - 📊 **AI-Powered Analysis**: Uses GPT-4o-mini to evaluate test quality and requirement coverage
 - 📈 **Multi-Sheet Excel Output**: Separate sheets for detailed analysis, issues, and statistics
