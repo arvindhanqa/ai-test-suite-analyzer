@@ -647,6 +647,15 @@ ai-test-suite-analyzer/
 
 ---
 
+## Known limitations (v3.0.0)
+
+- **About 50 tests per section.** In ARCH Mode the model tends to stop around 50 tests per section call, even when the plan estimates more. In one ShopEase run the plan estimated 327 tests and 196 were generated. Plan counts are estimates, and the model decides the final number.
+- **Integration flow names** can reference sub-topics instead of sections. Flows that involve only one section are dropped automatically.
+- **Generated error-message text** in test cases may be invented. Review it against your actual product.
+- **Data handling:** requirements and test-case text are sent to the OpenAI API. Don't use material you can't share with OpenAI.
+- **Licensing:** EPPlus is used under its non-commercial licence. The test project's FluentAssertions also has non-commercial licence terms. Check both before commercial use.
+
+
 ## 🎯 Roadmap
 
 ### Phase 1 ✅ COMPLETE (Days 1-14)
