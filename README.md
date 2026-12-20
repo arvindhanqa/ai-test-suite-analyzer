@@ -778,6 +778,7 @@ This is a personal project built as part of a 90-day commitment (January 20 - Ap
 ## 📝 License
 
 MIT License - Feel free to use and modify for your own projects.
+Third-party dependencies (EPPlus, FluentAssertions) have their own licence terms; see Known limitations.
 
 ---
 
