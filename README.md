@@ -488,6 +488,11 @@ dotnet run -- --resume         # Resume interrupted batch run
 dotnet run -- --gen-mode       # Launch GEN Mode directly, skipping the main menu
 ```
 
+### ARCH Mode
+```bash
+dotnet run -- --arch-mode       # Launch ARCH Mode directly, skipping the main menu
+```
+
 
 ### Help and Version
 ```bash
