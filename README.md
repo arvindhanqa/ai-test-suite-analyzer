@@ -18,7 +18,7 @@
 
 > AI-powered test case quality analysis, requirement coverage validation, and AI test case generation — analyze 56 test cases for $0.001, generate new tests from requirements, re-run for free
 
-An intelligent test analysis tool that reads Excel test cases, evaluates quality using AI, and validates requirement coverage. Supports two analysis modes for QA Engineers and Business Analysts.
+An intelligent test analysis tool that reads Excel test cases, evaluates quality using AI, and validates requirement coverage. Supports four modes: QA and BA for existing test suites, GEN and ARCH for generating new ones.
 
 ---
 
@@ -197,9 +197,8 @@ No command-line arguments needed. An interactive menu guides you through everyth
 	[4] Batch analyze all Excel files in a folder
 	[5] Exit
 ```
-```
+
 Analysis mode is selected upfront — no separate mode screen needed for single-file QA/BA runs.
-```
 
 **Ready-to-run confirmation prompt:**
 ```
@@ -590,7 +589,7 @@ ai-test-suite-analyzer/
 │       ├── appsettings.json
 │       └── PromptConfig.json
 ├── tests/
-│   ├── AITestAnalyzer.Tests/            # Unit tests (31 tests)
+│   ├── AITestAnalyzer.Tests/            # Unit tests (75 tests)
 │   │   ├── AIAnalyzerTests.cs           # incl. GEN Mode parsing + interface tests
 │   │   ├── ExcelReaderTests.cs
 │   │   ├── ConfigurationValidatorTests.cs
@@ -764,7 +763,7 @@ ai-test-suite-analyzer/
 
 This is a personal project built as part of a 90-day commitment (January 20 - April 19, 2026) — extended to 150 days for v2.0 — to build practical AI-powered tooling and demonstrate the ability to ship complete software from concept to production.
 
-**Status**: v3.0.0 — ARCH Mode shipped on top of GEN Mode. 87 automated tests (75 unit + 12 integration), CI green on every push.
+**Status**: v3.0.0 — ARCH Mode shipped on top of GEN Mode. 87 automated tests (75 unit + 12 integration), CI runs on every push.
 
 ### Development Progress
 - **Days 1-7**: Foundation — setup, data, Excel processing, OpenAI integration, cost optimization
@@ -800,4 +799,4 @@ Built with:
 
 ---
 
-*Last Updated: June 26, 2026 (Day 157)*
+*Last Updated: December 21, 2026*
