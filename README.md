@@ -179,6 +179,7 @@ Example from a real run on the ShopEase requirements: 5 sections, 196 test cases
 - 🔍 **Dry-Run Preview**: Estimate cost before running with the `D` key at the prompt
 - 🤖 **GEN Mode**: AI test case generation via Generate → Critique → Refine loop (`--gen-mode`)
 - 📑 **Gen Statistics Dashboard**: Generation summary, QA score breakdown, cost and performance metrics
+- 🏗️ **ARCH Mode**: Whole-document test planning and generation, section by section, plus integration tests (`--arch-mode`)
 
 ---
 
@@ -191,11 +192,12 @@ No command-line arguments needed. An interactive menu guides you through everyth
 
   What would you like to do?
 
-	[1] Analyze a single Excel file — QA Mode
-	[2] Analyze a single Excel file — BA Mode
-	[3] Generate test cases — GEN Mode 🆕
-	[4] Batch analyze all Excel files in a folder
-	[5] Exit
+    [1] Analyze a single Excel file — QA Mode
+    [2] Analyze a single Excel file — BA Mode
+    [3] Generate test cases — GEN Mode  🆕
+    [4] Generate full test suite — ARCH Mode  🆕
+    [5] Batch analyze all Excel files in a folder
+    [6] Exit
 ```
 
 Analysis mode is selected upfront — no separate mode screen needed for single-file QA/BA runs.
