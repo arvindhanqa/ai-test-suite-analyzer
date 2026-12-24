@@ -733,6 +733,17 @@ ai-test-suite-analyzer/
 - [x] 17 new tests — 43 total passing (31 unit + 12 integration)
 - [x] Requirements file validation — clear errors over silent AI-generated fallback
 
+### Phase 6 ✅ COMPLETE — v3.0.0 ARCH Mode
+- [x] Document structure analysis and coverage plan (sections, sub-topics, risk, estimates)
+- [x] Per-section test generation + cross-section integration tests
+- [x] GEN-style Excel output (Test Suite, Plan Summary, Run Stats) + JSON
+- [x] Error results never cached; culture-invariant parsing
+- [x] CI: build + unit + integration steps, 87 tests
+
+### Next (v3.1)
+- [ ] Per-sub-topic generation with user-controlled counts (restores plan editing)
+- [ ] Integration flows that reference sections, not sub-topics
+
 ### Future (Post v2.0)
 - [ ] Smart pre-analysis: AI recommends per-feature test counts with positive/negative split (v3.0 vision)
 - [ ] Web interface (Blazor)
