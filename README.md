@@ -37,9 +37,9 @@ Manual test case review is:
 
 ## ✨ Features
 
-### Dual Analysis Modes
+### Analysis Modes
 
-The tool supports two distinct analysis modes depending on your role and goal:
+The tool supports four modes depending on your role and goal:
 
 #### QA Mode — Test Quality Analysis
 For QA Engineers who want to assess test case quality without requirements.
@@ -745,7 +745,6 @@ ai-test-suite-analyzer/
 - [ ] Integration flows that reference sections, not sub-topics
 
 ### Future (Post v2.0)
-- [ ] Smart pre-analysis: AI recommends per-feature test counts with positive/negative split (v3.0 vision)
 - [ ] Web interface (Blazor)
 - [ ] JIRA/TestRail integration
 - [ ] Local LLM support (Ollama)
@@ -789,7 +788,7 @@ This is a personal project built as part of a 90-day commitment (January 20 - Ap
 - **Days 91-111**: v2.0 Core Engine — GEN Mode prompts, AI methods, orchestrator loop
 - **Days 112-133**: v2.0 Output + Integration — Excel/JSON output, menu integration, caching, 43 tests passing
 - **Days 134-150**: v2.0 Polish + Ship — code review, docs, v2.0.0 tag, video, LinkedIn launch
-
+- **Days 151+**: v3.0 ARCH Mode — structure analysis, section/integration generation, Excel output, code-review hardening, CI, v3.0.0 tag
 ---
 
 ## 📝 License
