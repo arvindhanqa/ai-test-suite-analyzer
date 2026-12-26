@@ -157,12 +157,30 @@ ARCH Mode reads a requirements `.md`/`.txt` file, plans coverage per section, th
 - Outputs JSON plus an Excel workbook: **Test Suite** (grouped by section), **Plan Summary** (estimated vs generated) and **Run Stats**
 - Error results are never cached; repeat runs reuse valid cached results
 
-Run it:
+**How to run:**
+
+Via the interactive menu:
+```
+[4] Generate full test suite — ARCH Mode
+```
+
+Or skip the menu entirely:
 ```bash
 dotnet run -- --arch-mode
 ```
 
-Example from a real run on the ShopEase requirements: 5 sections, 196 test cases generated, ~51K tokens.
+**Example plan screen** (real run on the ShopEase requirements):
+```
+Section                        Prefix   SubTopics  Est. Tests  Risk
+USER AUTHENTICATION            AUTH     3          73          High
+PRODUCT CATALOG                CAT      3          53          Medium
+SHOPPING CART                  CART     3          55          High
+CHECKOUT PROCESS               CHECK    3          63          High
+ORDER MANAGEMENT               ORDER    3          54          Medium
+
+ESTIMATED TOTAL: 327 tests
+```
+That run generated 196 test cases (186 section tests + 10 integration tests, about 51K tokens). See Known limitations for why the estimate and the result differ.
 
 ### Core Capabilities
 - 📊 **AI-Powered Analysis**: Uses GPT-4o-mini to evaluate test quality and requirement coverage
@@ -359,6 +377,24 @@ CheckpointManager → Saves progress after each file → Resume with --resume
 DI Container (BuildServiceProvider) → Resolves IAIAnalyzer, ITestCaseCache,
                                        IRequirementExtractor, BatchProcessor,
                                        GenModeOrchestrator
+```
+
+### ARCH Mode flow
+
+```
+FileSelector / --arch-mode
+        ↓
+ArchModeOrchestrator
+        ↓
+AnalyzeDocumentStructureAsync  →  coverage plan (sections, sub-topics, estimates, flows)
+        ↓
+User review: [A]ccept / [B]ack
+        ↓
+GenerateTestCasesForSectionAsync   (one call per section)
+        ↓
+GenerateIntegrationTestsAsync      (cross-section flows only)
+        ↓
+ArchModeExcelWriter (Test Suite + Plan Summary + Run Stats)  +  JSON export
 ```
 
 ### Code Structure
@@ -590,16 +626,21 @@ ai-test-suite-analyzer/
 │       │   └── SummaryDisplay.cs
 │       ├── appsettings.json
 │       └── PromptConfig.json
-├── tests/
-│   ├── AITestAnalyzer.Tests/            # Unit tests (75 tests)
-│   │   ├── AIAnalyzerTests.cs           # incl. GEN Mode parsing + interface tests
-│   │   ├── ExcelReaderTests.cs
-│   │   ├── ConfigurationValidatorTests.cs
-│   │   └── TestCaseCacheTests.cs
-│   └── AITestAnalyzer.IntegrationTests/ # Integration tests (12 tests)
-│       ├── PipelineTests.cs             # incl. GEN Mode full pipeline, critique loop, cache hit
-│       └── TestData/
-│           └── test_cases_shopease.xlsx
+├── src/AITestAnalyzer.Tests/            # Unit tests (75 tests)
+│   ├── AIAnalyzerTests.cs               # incl. GEN Mode parsing + interface tests
+│   ├── ConfigurationValidatorTests.cs
+│   ├── ExcelReaderTests.cs
+│   ├── GenModeOrchestratorTests.cs
+│   ├── JsonExporterTests.cs
+│   ├── ProgressTrackerTests.cs
+│   ├── RequirementCacheTests.cs
+│   ├── ResultCachePolicyTests.cs
+│   ├── RetryHelperTests.cs
+│   └── TestCaseCacheTests.cs
+├── src/AITestAnalyzer.IntegrationTests/ # Integration tests (12 tests)
+│   ├── PipelineTests.cs                 # incl. GEN Mode full pipeline, critique loop, cache hit
+│   └── TestData/
+│       └── test_cases_shopease.xlsx
 ├── data/
 │   ├── requirements_shopease.md
 │   ├── test_cases_shopease.xlsx
