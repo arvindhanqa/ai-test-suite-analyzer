@@ -561,6 +561,12 @@ dotnet run -- --version
 | Fresh analysis | ~900 | $0.000135 | $0.0075 |
 | **With Cache (100% Hit)** | **0** | **$0.00** | **$0.00** ⚡ |
 
+### ARCH Mode Token Usage
+
+| Scenario | Tests generated | Tokens | Cost |
+|----------|-----------------|--------|------|
+| ShopEase requirements, 5 sections + integration (fresh run) | 196 | ~51K | ~$0.007634 |
+
 ### Real-World Cost Scenarios
 
 | Scenario | Tests | Mode | Cost | Time |
@@ -580,7 +586,7 @@ dotnet run -- --version
 - **Language**: C# (.NET 10.0)
 - **Excel Processing**: EPPlus 8.6.3
 - **AI Integration**: Betalgo.OpenAI 8.7.2
-- **AI Models**: GPT-4o-mini (QA/BA Mode), GPT-4.1-mini (GEN Mode — 1M token context)
+- **AI Models**: GPT-4o-mini (QA/BA Mode), GPT-4.1-mini (GEN and ARCH Mode — 1M token context)
 - **Temperature**: 0.2 across all modes
 - **JSON Export**: System.Text.Json
 - **Configuration**: Microsoft.Extensions.Configuration
@@ -695,6 +701,14 @@ ai-test-suite-analyzer/
 | Generated Tests Sheet | Gen Statistics Dashboard |
 |----------------------|--------------------------|
 | ![Generated Tests](docs/screenshots/11-gen-tests-sheet.png) | ![Gen Dashboard](docs/screenshots/12-gen-statistics-dashboard.png) |
+
+### 🏗️ ARCH Mode — Console Output
+![ARCH Plan](docs/screenshots/13-arch-plan.png)
+
+### 📋 ARCH Mode — Excel Output
+| Test Suite Sheet | Plan Summary Sheet |
+|------------------|--------------------|
+| ![ARCH Test Suite](docs/screenshots/14-arch-test-suite-sheet.png) | ![ARCH Plan Summary](docs/screenshots/15-arch-plan-summary.png) |
 
 
 ---
