@@ -411,7 +411,12 @@ AITestAnalyzer/
 │   ├── TestCase.cs                 # Test case data model
 │   ├── GeneratedTestCase.cs        # GEN Mode: generated test case + pass number + QA score
 │   ├── CritiqueResult.cs           # GEN Mode: KEEP/REVISE/DROP critique result
-│   └── GenModeResult.cs            # GEN Mode: full pipeline result + token tracking
+│   ├── GenModeResult.cs            # GEN Mode: full pipeline result + token tracking
+│	├── ArchitecturePlan.cs         # ARCH Mode: sections, sub-topics, integration flows (estimates)
+│	├── SectionTestPlan.cs          # ARCH Mode: one section's plan (sub-topics, estimate, risk)
+│	├── SubTopicTestPlan.cs         # ARCH Mode: one sub-topic's estimated test count
+│	├── IntegrationFlow.cs          # ARCH Mode: cross-section flow + estimated tests
+│	└── ArchModeResult.cs           # ARCH Mode: approved plan + generated tests + run stats
 ├── Services/
 │   ├── AIAnalyzer.cs               # OpenAI integration (QA, BA, GEN Mode methods)
 │   ├── IAIAnalyzer.cs              # Interface for AI analysis
@@ -701,6 +706,7 @@ ai-test-suite-analyzer/
 - **Generated error-message text** in test cases may be invented. Review it against your actual product.
 - **Data handling:** requirements and test-case text are sent to the OpenAI API. Don't use material you can't share with OpenAI.
 - **Licensing:** EPPlus is used under its non-commercial licence. The test project's FluentAssertions also has non-commercial licence terms. Check both before commercial use.
+- **Plan counts can't be edited yet.** The model decides how many tests each section gets. Per-sub-topic generation with user-set counts is planned for v3.1.
 
 
 ## 🎯 Roadmap
@@ -757,9 +763,9 @@ ai-test-suite-analyzer/
 - [x] Mock-based unit tests with Moq — 21 unit tests passing
 - [x] Integration test project — 5 end-to-end tests passing (TD-5)
 - [x] Folder structure reorganisation — Config/, Models/, Services/, Infrastructure/, UI/ (Issue #33)
-- [ ] v1.0.0 release tag — Week 13
-- [ ] Video demo — Week 13
-- [ ] LinkedIn launch post — Week 13
+- [x] v1.0.0 release tag
+- [x] Video demo
+- [x] LinkedIn launch post
 
 ### Phase 5 ✅ COMPLETE — v2.0.0 GEN Mode (Days 91-150)
 - [x] GEN Mode data models — GeneratedTestCase, CritiqueResult, GenModeResult
@@ -785,7 +791,7 @@ ai-test-suite-analyzer/
 - [ ] Per-sub-topic generation with user-controlled counts (restores plan editing)
 - [ ] Integration flows that reference sections, not sub-topics
 
-### Future (Post v2.0)
+### Future
 - [ ] Web interface (Blazor)
 - [ ] JIRA/TestRail integration
 - [ ] Local LLM support (Ollama)
@@ -814,7 +820,7 @@ ai-test-suite-analyzer/
 
 ## 🤝 About This Project
 
-This is a personal project built as part of a 90-day commitment (January 20 - April 19, 2026) — extended to 150 days for v2.0 — to build practical AI-powered tooling and demonstrate the ability to ship complete software from concept to production.
+This is a personal project built as part of a 90-day commitment (January 20 - April 19, 2026) — extended for v2.0 (GEN Mode) and again for v3.0 (ARCH Mode)— to build practical AI-powered tooling and demonstrate the ability to ship complete software from concept to production.
 
 **Status**: v3.0.0 — ARCH Mode shipped on top of GEN Mode. 87 automated tests (75 unit + 12 integration), CI runs on every push.
 
@@ -830,6 +836,7 @@ This is a personal project built as part of a 90-day commitment (January 20 - Ap
 - **Days 112-133**: v2.0 Output + Integration — Excel/JSON output, menu integration, caching, 43 tests passing
 - **Days 134-150**: v2.0 Polish + Ship — code review, docs, v2.0.0 tag, video, LinkedIn launch
 - **Days 151+**: v3.0 ARCH Mode — structure analysis, section/integration generation, Excel output, code-review hardening, CI, v3.0.0 tag
+
 ---
 
 ## 📝 License
@@ -842,9 +849,9 @@ Third-party dependencies (EPPlus, FluentAssertions) have their own licence terms
 ## 🙏 Acknowledgments
 
 Built with:
-- OpenAI GPT-4o-mini for intelligent test analysis
+- OpenAI GPT-4o-mini and GPT-4.1-mini for test analysis and generation
 - EPPlus for Excel manipulation
-- Visual Studio 2022 for development
+- Visual Studio for development
 
 ---
 
@@ -852,4 +859,4 @@ Built with:
 
 ---
 
-*Last Updated: December 21, 2026*
+*Last Updated: December 26, 2026*
