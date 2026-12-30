@@ -1,7 +1,7 @@
 {
   "OpenAI": {
     "ApiKey": "YOUR-OPENAI-API-KEY-HERE",
-    "Model": "gpt-4o-mini"
+    "Model": "gpt-6-luna"
   },
    "App": {
      "OutputFolder": "output"
