@@ -24,14 +24,16 @@
 ```json
 "OpenAI": {
   "ApiKey": "sk-...",     // Your OpenAI API key (required)
-  "Model": "gpt-4o-mini"  // AI model to use (recommended)
+  "Model": "gpt-6-luna"  // AI model to use (recommended)
 }
 ```
 
 **Models:**
-- `gpt-4o-mini` - Recommended (fast, cheap, good quality)
-- `gpt-4o` - More expensive, slightly better quality
-- `gpt-3.5-turbo` - Cheaper but lower quality
+- `gpt-6-luna` - Default for all modes
+
+`OpenAI:Model` in `appsettings.json` is used for requirement extraction. The analysis and generation modes read `Model` and `GenModel` from `PromptConfig.json`.
+
+**Reasoning effort:** `ReasoningEffort` in `PromptConfig.json` is `"none"`. With any other value, `gpt-6-luna` does not allow `Temperature`, and reasoning tokens count toward the output limits.
 
 ### Excel Settings
 ```json

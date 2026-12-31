@@ -14,8 +14,8 @@ namespace AITestAnalyzer.Tests
 
         private PromptConfig CreatePromptConfig() => new PromptConfig
         {
-            Model = "gpt-4o-mini",
-            GenModel = "gpt-4.1-mini",
+            Model = "gpt-6-luna",
+            GenModel = "gpt-6-luna",
             CostPerToken = 0.00000015
         };
 

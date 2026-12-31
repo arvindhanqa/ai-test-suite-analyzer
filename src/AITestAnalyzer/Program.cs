@@ -331,7 +331,7 @@ namespace AITestAnalyzer
                 .Build();
 
             string? apiKey = configBuilder["OpenAI:ApiKey"];
-            string model = configBuilder["OpenAI:Model"] ?? "gpt-4o-mini";
+            string model = configBuilder["OpenAI:Model"] ?? Constants.DEFAULT_MODEL;
 
             if (string.IsNullOrEmpty(apiKey) || apiKey == "YOUR-ACTUAL-API-KEY-HERE")
             {
@@ -1385,7 +1385,7 @@ namespace AITestAnalyzer
                 .Build();
 
             string? apiKey = configBuilder["OpenAI:ApiKey"];
-            string model = configBuilder["OpenAI:Model"] ?? "gpt-4o-mini";
+            string model = configBuilder["OpenAI:Model"] ?? Constants.DEFAULT_MODEL;
 
             if (string.IsNullOrEmpty(apiKey) || apiKey == "YOUR-ACTUAL-API-KEY-HERE")
             {
@@ -1402,8 +1402,9 @@ namespace AITestAnalyzer
             var promptConfig = new PromptConfig
             {
                 MaxTokens = int.Parse(configBuilder["MaxTokens"] ?? "150", CultureInfo.InvariantCulture),
-                Model = configBuilder["Model"] ?? "gpt-4o-mini",
+                Model = configBuilder["Model"] ?? Constants.DEFAULT_MODEL,
                 Temperature = double.Parse(configBuilder["Temperature"] ?? "0.2", CultureInfo.InvariantCulture),
+                ReasoningEffort = configBuilder["ReasoningEffort"] ?? Constants.DEFAULT_REASONING_EFFORT,
                 SystemMessage = configBuilder["SystemMessage"] ?? "You are an expert QA analyzer.",
                 UserTemplate = configBuilder["UserTemplate"] ?? "Analyze: {Scenario}",
                 CostPerToken = double.Parse(configBuilder["CostPerToken"] ?? "0.00000015", CultureInfo.InvariantCulture),
@@ -1415,7 +1416,7 @@ namespace AITestAnalyzer
                 ArchIntegrationUserTemplate = configBuilder["ArchIntegrationUserTemplate"] ?? "",
 
                 // GEN Mode fields
-                GenModel = configBuilder["GenModel"] ?? "gpt-4.1-mini",
+                GenModel = configBuilder["GenModel"] ?? Constants.DEFAULT_MODEL,
                 GenSystemMessage = configBuilder["GenSystemMessage"] ?? "",
                 GenUserTemplate = configBuilder["GenUserTemplate"] ?? "",
                 CritiqueSystemMessage = configBuilder["CritiqueSystemMessage"] ?? "",

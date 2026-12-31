@@ -52,7 +52,7 @@ namespace AITestAnalyzer.IntegrationTests
 
             var promptConfig = new PromptConfig
             {
-                Model = "gpt-4o-mini",
+                Model = "gpt-6-luna",
                 MaxTokens = 150,
                 Temperature = 0.2,
                 CostPerToken = 0.00000015,
@@ -124,7 +124,7 @@ namespace AITestAnalyzer.IntegrationTests
 
             var promptConfig = new PromptConfig
             {
-                Model = "gpt-4o-mini",
+                Model = "gpt-6-luna",
                 MaxTokens = 1000,
                 Temperature = 0.2,
                 CostPerToken = 0.00000015,
@@ -248,7 +248,7 @@ namespace AITestAnalyzer.IntegrationTests
 
             var promptConfig = new PromptConfig
             {
-                Model = "gpt-4o-mini",
+                Model = "gpt-6-luna",
                 MaxTokens = 150,
                 Temperature = 0.2,
                 CostPerToken = 0.00000015,
@@ -451,8 +451,8 @@ namespace AITestAnalyzer.IntegrationTests
 
             var promptConfig = new PromptConfig
             {
-                Model = "gpt-4o-mini",
-                GenModel = "gpt-4.1-mini",
+                Model = "gpt-6-luna",
+                GenModel = "gpt-6-luna",
                 MaxTokens = 150,
                 Temperature = 0.2,
                 CostPerToken = 0.00000015,
@@ -560,8 +560,8 @@ namespace AITestAnalyzer.IntegrationTests
 
             var promptConfig = new PromptConfig
             {
-                Model = "gpt-4o-mini",
-                GenModel = "gpt-4.1-mini",
+                Model = "gpt-6-luna",
+                GenModel = "gpt-6-luna",
                 MaxTokens = 150,
                 Temperature = 0.2,
                 CostPerToken = 0.00000015,
@@ -706,8 +706,8 @@ namespace AITestAnalyzer.IntegrationTests
 
             var promptConfig = new PromptConfig
             {
-                Model = "gpt-4o-mini",
-                GenModel = "gpt-4.1-mini",
+                Model = "gpt-6-luna",
+                GenModel = "gpt-6-luna",
                 MaxTokens = 150,
                 Temperature = 0.2,
                 CostPerToken = 0.00000015,
@@ -836,8 +836,8 @@ namespace AITestAnalyzer.IntegrationTests
 
             var promptConfig = new PromptConfig
             {
-                Model = "gpt-4o-mini",
-                GenModel = "gpt-4.1-mini",
+                Model = "gpt-6-luna",
+                GenModel = "gpt-6-luna",
                 MaxTokens = 150,
                 Temperature = 0.2,
                 CostPerToken = 0.00000015,

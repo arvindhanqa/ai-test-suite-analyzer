@@ -1,3 +1,5 @@
+using AITestAnalyzer.Config;
+
 namespace AITestAnalyzer.Models
 {
     public class PromptConfig
@@ -5,16 +7,22 @@ namespace AITestAnalyzer.Models
         public int MaxTokens { get; set; }
         public string Model { get; set; } = "";
         public double Temperature { get; set; }
+
+        /// <summary>
+        /// Reasoning effort sent with every request. Keep "none" for GPT-6 Luna: its default
+        /// ("medium") does not allow Temperature, and reasoning tokens would use up the output caps.
+        /// </summary>
+        public string ReasoningEffort { get; set; } = Constants.DEFAULT_REASONING_EFFORT;
+
         public string SystemMessage { get; set; } = "";
         public string UserTemplate { get; set; } = "";
         public double CostPerToken { get; set; }
 
         /// <summary>
         /// OpenAI model used for GEN Mode (generate, critique, refine passes).
-        /// Defaults to gpt-4.1-mini — better instruction following and 1M token
-        /// context window vs gpt-4o-mini's 128K. QA and BA modes use Model instead.
+        /// QA and BA modes use Model instead.
         /// </summary>
-        public string GenModel { get; set; } = "gpt-4.1-mini";
+        public string GenModel { get; set; } = Constants.DEFAULT_MODEL;
 
         /// <summary>
         /// System message for the GENERATE pass.

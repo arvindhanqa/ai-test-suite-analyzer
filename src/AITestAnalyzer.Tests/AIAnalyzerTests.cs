@@ -210,7 +210,7 @@ namespace AITestAnalyzer.Tests
         new AITestAnalyzer.Models.Configuration { ApiKey = "sk-test-key-not-used" },
         new AITestAnalyzer.Models.PromptConfig
         {
-            Model = "gpt-4o-mini",
+            Model = "gpt-6-luna",
             MaxTokens = 250,
             Temperature = 0.2
         });
@@ -219,8 +219,8 @@ namespace AITestAnalyzer.Tests
             new AITestAnalyzer.Models.Configuration { ApiKey = "sk-test-key-not-used" },
             new AITestAnalyzer.Models.PromptConfig
             {
-                Model = "gpt-4o-mini",
-                GenModel = "gpt-4.1-mini",
+                Model = "gpt-6-luna",
+                GenModel = "gpt-6-luna",
                 MaxTokens = 250,
                 Temperature = 0.2
             });

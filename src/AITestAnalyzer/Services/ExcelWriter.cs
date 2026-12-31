@@ -982,7 +982,7 @@ namespace AITestAnalyzer.Services
                         row++;
 
                         int apiCalls = results.Count - cacheHits;
-                        double estimatedCost = totalTokens * _promptConfig.CostPerToken; // GPT-4o-mini rate
+                        double estimatedCost = totalTokens * _promptConfig.CostPerToken;
 
                         var perfData = new[]
                         {

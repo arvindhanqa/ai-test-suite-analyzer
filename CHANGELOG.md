@@ -5,6 +5,13 @@ All notable changes to AI Test Suite Analyzer will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+- All modes now use `gpt-6-luna`, replacing the retiring `gpt-4o-mini` and `gpt-4.1-mini`
+- Requests send `max_completion_tokens` instead of `max_tokens`, and `reasoning_effort` (new `ReasoningEffort` setting in `PromptConfig.json`, default `none`)
+- Replaced `Betalgo.OpenAI` 8.7.2 with its renamed successor `Betalgo.Ranul.OpenAI` 9.2.6
+
 ## [2.0.0] - 2026-06-19
 
 ### Added

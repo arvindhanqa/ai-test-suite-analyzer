@@ -6,6 +6,10 @@ namespace AITestAnalyzer.Config
         public const int MAX_RETRIES = 3;
         public const int RETRY_DELAY_MS = 1000;
 
+        // Model Defaults
+        public const string DEFAULT_MODEL = "gpt-6-luna";
+        public const string DEFAULT_REASONING_EFFORT = "none";
+
         // Token Limits
         public const int TOKENS_QA_MODE = 250;
         public const int TOKENS_BA_MODE = 1000;

@@ -63,7 +63,7 @@ namespace AITestAnalyzer.Services
         /// <summary>
         /// QA MODE: Analyzes a single test case for quality without requirements.
         /// Evaluates clarity, completeness, and testability.
-        /// Uses gpt-4o-mini and inline system prompt in AIAnalyzer.
+        /// Uses Model and inline system prompt in AIAnalyzer.
         /// </summary>
         /// <param name="testCase">Test case to analyze. Uses Feature, Scenario, Steps, ExpectedResult fields.</param>
         /// <returns>
@@ -76,7 +76,7 @@ namespace AITestAnalyzer.Services
         /// <summary>
         /// BA MODE: Analyzes test coverage against a list of extracted requirements.
         /// Identifies which requirements are covered, partially covered, or missing.
-        /// Uses gpt-4o-mini and inline system prompt in AIAnalyzer.
+        /// Uses Model and inline system prompt in AIAnalyzer.
         /// </summary>
         /// <param name="testCase">Test case to analyze against requirements.</param>
         /// <param name="requirements">Full list of extracted requirements to validate against.</param>
@@ -92,7 +92,7 @@ namespace AITestAnalyzer.Services
 
         /// <summary>
         /// GEN MODE — GENERATE PASS: Generates test cases from a requirements markdown document.
-        /// Uses gpt-4.1-mini and GenSystemMessage/GenUserTemplate from PromptConfig.
+        /// Uses GenModel and GenSystemMessage/GenUserTemplate from PromptConfig.
         /// Output is parsed from pipe-delimited format:
         /// TC-GEN-001|Feature|Scenario|Priority|Steps|ExpectedResult
         /// </summary>
@@ -111,7 +111,7 @@ namespace AITestAnalyzer.Services
         /// <summary>
         /// GEN MODE — CRITIQUE PASS: Reviews generated test cases against original requirements.
         /// Returns one CritiqueResult per test case with action KEEP, REVISE, or DROP.
-        /// Uses gpt-4.1-mini and CritiqueSystemMessage/CritiqueUserTemplate from PromptConfig.
+        /// Uses GenModel and CritiqueSystemMessage/CritiqueUserTemplate from PromptConfig.
         /// Output is parsed from pipe-delimited format:
         /// TC-GEN-001|KEEP|No issues
         /// </summary>
@@ -137,7 +137,7 @@ namespace AITestAnalyzer.Services
         /// GEN MODE — REFINE PASS: Applies critique feedback to produce an improved test case list.
         /// KEEP items returned unchanged. REVISE items improved per critique Reason.
         /// DROP items removed from output entirely.
-        /// Uses gpt-4.1-mini and RefineSystemMessage/RefineUserTemplate from PromptConfig.
+        /// Uses GenModel and RefineSystemMessage/RefineUserTemplate from PromptConfig.
         /// </summary>
         /// <param name="testCases">Test cases from the previous GENERATE or REFINE pass.</param>
         /// <param name="critiques">Critique results from the most recent CRITIQUE pass.</param>

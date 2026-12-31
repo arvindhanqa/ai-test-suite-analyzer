@@ -7,10 +7,10 @@ using System.Threading.Tasks;
 using AITestAnalyzer.Config;
 using AITestAnalyzer.Infrastructure;
 using AITestAnalyzer.Models;
-using OpenAI;
-using OpenAI.Managers;
-using OpenAI.ObjectModels;
-using OpenAI.ObjectModels.RequestModels;
+using Betalgo.Ranul.OpenAI;
+using Betalgo.Ranul.OpenAI.Managers;
+using Betalgo.Ranul.OpenAI.ObjectModels;
+using Betalgo.Ranul.OpenAI.ObjectModels.RequestModels;
 
 namespace AITestAnalyzer.Services
 {
@@ -24,7 +24,7 @@ namespace AITestAnalyzer.Services
         {
             _config = config;
             _promptConfig = promptConfig;
-            _openAiService = new OpenAIService(new OpenAiOptions()
+            _openAiService = new OpenAIService(new OpenAIOptions()
             {
                 ApiKey = config.ApiKey
             });
@@ -75,7 +75,8 @@ namespace AITestAnalyzer.Services
                     ChatMessage.FromUser(userPrompt)
                         },
                         Model = _promptConfig.GenModel,
-                        MaxTokens = Constants.TOKENS_ARCH_INTEGRATION,
+                        MaxCompletionTokens = Constants.TOKENS_ARCH_INTEGRATION,
+                        ReasoningEffort = _promptConfig.ReasoningEffort,
                         Temperature = (float)_promptConfig.Temperature
                     }),
                 isSuccess: r => r.Successful,
@@ -146,7 +147,8 @@ namespace AITestAnalyzer.Services
                             ChatMessage.FromUser("Analyse this requirements document and recommend a test coverage " + "plan for 100% coverage.\n\n" + requirementsMarkdown)
                         },
                         Model = _promptConfig.GenModel,
-                        MaxTokens = Constants.TOKENS_ARCH_STRUCTURE,
+                        MaxCompletionTokens = Constants.TOKENS_ARCH_STRUCTURE,
+                        ReasoningEffort = _promptConfig.ReasoningEffort,
                         Temperature = (float)_promptConfig.Temperature
                     }),
                 isSuccess: r => r.Successful,
@@ -209,7 +211,8 @@ namespace AITestAnalyzer.Services
                     ChatMessage.FromUser(userPrompt)
                         },
                         Model = _promptConfig.GenModel,
-                        MaxTokens = Constants.TOKENS_ARCH_SECTION,
+                        MaxCompletionTokens = Constants.TOKENS_ARCH_SECTION,
+                        ReasoningEffort = _promptConfig.ReasoningEffort,
                         Temperature = (float)_promptConfig.Temperature
                     }),
                 isSuccess: r => r.Successful,
@@ -267,7 +270,8 @@ Be direct and actionable. Focus on: clarity, completeness, testability.";
                     ChatMessage.FromUser(userPrompt)
                         },
                         Model = _promptConfig.Model,
-                        MaxTokens = Constants.TOKENS_QA_MODE,
+                        MaxCompletionTokens = Constants.TOKENS_QA_MODE,
+                        ReasoningEffort = _promptConfig.ReasoningEffort,
                         Temperature = (float)_promptConfig.Temperature
                     }),
                 isSuccess: r => r.Successful,
@@ -338,7 +342,8 @@ FEEDBACK:
                     ChatMessage.FromUser(userPrompt)
                         },
                         Model = _promptConfig.Model,
-                        MaxTokens = Constants.TOKENS_BA_MODE,
+                        MaxCompletionTokens = Constants.TOKENS_BA_MODE,
+                        ReasoningEffort = _promptConfig.ReasoningEffort,
                         Temperature = (float)_promptConfig.Temperature
                     }),
                 isSuccess: r => r.Successful,
@@ -500,7 +505,8 @@ FEEDBACK:
                             ChatMessage.FromUser(userPrompt)
                         },
                         Model = _promptConfig.GenModel,
-                        MaxTokens = Constants.TOKENS_GEN_MODE,
+                        MaxCompletionTokens = Constants.TOKENS_GEN_MODE,
+                        ReasoningEffort = _promptConfig.ReasoningEffort,
                         Temperature = (float)_promptConfig.Temperature
                     }),
                 isSuccess: r => r.Successful,
@@ -582,7 +588,8 @@ FEEDBACK:
                             ChatMessage.FromUser(userPrompt)
                         },
                         Model = _promptConfig.GenModel,
-                        MaxTokens = Constants.TOKENS_CRITIQUE_MODE,
+                        MaxCompletionTokens = Constants.TOKENS_CRITIQUE_MODE,
+                        ReasoningEffort = _promptConfig.ReasoningEffort,
                         Temperature = (float)_promptConfig.Temperature
                     }),
                 isSuccess: r => r.Successful,
@@ -689,7 +696,8 @@ FEEDBACK:
                             ChatMessage.FromUser(userPrompt)
                         },
                         Model = _promptConfig.GenModel,
-                        MaxTokens = Constants.TOKENS_REFINE_MODE,
+                        MaxCompletionTokens = Constants.TOKENS_REFINE_MODE,
+                        ReasoningEffort = _promptConfig.ReasoningEffort,
                         Temperature = (float)_promptConfig.Temperature
                     }),
                 isSuccess: r => r.Successful,

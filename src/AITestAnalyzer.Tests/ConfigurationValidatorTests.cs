@@ -63,7 +63,7 @@ namespace AITestAnalyzer.Tests
         {
             return new PromptConfig
             {
-                Model = "gpt-4o-mini",
+                Model = "gpt-6-luna",
                 MaxTokens = 500,
                 Temperature = 0.2,
                 SystemMessage = "Test",

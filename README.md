@@ -96,7 +96,7 @@ GEN Mode reads a requirements markdown file and runs a **Generate → Critique �
 - Auto-scores every generated test case via QA Mode (color-coded GOOD / Issues / Errors)
 - Outputs to Excel ("Generated Tests" sheet + "Gen Statistics Dashboard") and optional JSON
 - Hash-based caching — re-run with same requirements + settings = instant, $0.00
-- Uses `gpt-4.1-mini` (1M token context) for better instruction following on complex generation prompts
+- Uses `gpt-6-luna` (1M token context) for better instruction following on complex generation prompts
 
 **How to run:**
 
@@ -183,7 +183,7 @@ ESTIMATED TOTAL: 327 tests
 That run generated 196 test cases (186 section tests + 10 integration tests, about 51K tokens). See Known limitations for why the estimate and the result differ.
 
 ### Core Capabilities
-- 📊 **AI-Powered Analysis**: Uses GPT-4o-mini to evaluate test quality and requirement coverage
+- 📊 **AI-Powered Analysis**: Uses GPT-6 Luna to evaluate test quality and requirement coverage
 - 📈 **Multi-Sheet Excel Output**: Separate sheets for detailed analysis, issues, and statistics
 - 📄 **JSON Export**: Export results as JSON for CI/CD pipeline integration (`--format json`)
 - ⚡ **Real-Time Progress**: Visual progress bar with ETA calculation
@@ -482,7 +482,7 @@ Edit `appsettings.json`:
 {
   "OpenAI": {
     "ApiKey": "YOUR-API-KEY-HERE",
-    "Model": "gpt-4o-mini"
+    "Model": "gpt-6-luna"
   }
 }
 ```
@@ -585,8 +585,8 @@ dotnet run -- --version
 
 - **Language**: C# (.NET 10.0)
 - **Excel Processing**: EPPlus 8.6.3
-- **AI Integration**: Betalgo.OpenAI 8.7.2
-- **AI Models**: GPT-4o-mini (QA/BA Mode), GPT-4.1-mini (GEN and ARCH Mode — 1M token context)
+- **AI Integration**: Betalgo.Ranul.OpenAI 9.2.6
+- **AI Models**: GPT-6 Luna (all modes — 1M token context)
 - **Temperature**: 0.2 across all modes
 - **JSON Export**: System.Text.Json
 - **Configuration**: Microsoft.Extensions.Configuration
@@ -728,7 +728,7 @@ ai-test-suite-analyzer/
 ### Phase 1 ✅ COMPLETE (Days 1-14)
 - [x] Environment setup and test data creation
 - [x] Excel reading with EPPlus
-- [x] OpenAI API integration (GPT-4o-mini)
+- [x] OpenAI API integration (GPT-6 Luna)
 - [x] Cost optimization (84% token reduction)
 - [x] Professional code architecture
 - [x] Multi-sheet Excel output with color coding
@@ -784,7 +784,7 @@ ai-test-suite-analyzer/
 ### Phase 5 ✅ COMPLETE — v2.0.0 GEN Mode (Days 91-150)
 - [x] GEN Mode data models — GeneratedTestCase, CritiqueResult, GenModeResult
 - [x] Generate → Critique → Refine prompts designed and validated in Playground
-- [x] GenerateTestCasesAsync, CritiqueTestCasesAsync, RefineTestCasesAsync (gpt-4.1-mini)
+- [x] GenerateTestCasesAsync, CritiqueTestCasesAsync, RefineTestCasesAsync (gpt-6-luna)
 - [x] GenModeOrchestrator — full pipeline with early-exit convergence
 - [x] Auto QA Mode scoring of generated test cases
 - [x] Generated Tests sheet + Gen Statistics Dashboard (color-coded, pass tracking)
@@ -863,7 +863,7 @@ Third-party dependencies (EPPlus, FluentAssertions) have their own licence terms
 ## 🙏 Acknowledgments
 
 Built with:
-- OpenAI GPT-4o-mini and GPT-4.1-mini for test analysis and generation
+- OpenAI GPT-6 Luna for test analysis and generation
 - EPPlus for Excel manipulation
 - Visual Studio for development
 

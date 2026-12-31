@@ -3,9 +3,9 @@ using System.IO;
 using System.Threading.Tasks;
 using AITestAnalyzer.Models;
 using OfficeOpenXml;
-using OpenAI.Managers;
-using OpenAI.ObjectModels;
-using OpenAI.ObjectModels.RequestModels;
+using Betalgo.Ranul.OpenAI.Managers;
+using Betalgo.Ranul.OpenAI.ObjectModels;
+using Betalgo.Ranul.OpenAI.ObjectModels.RequestModels;
 
 namespace AITestAnalyzer
 {
@@ -199,12 +199,12 @@ namespace AITestAnalyzer
         {
             try
             {
-                var openAiService = new OpenAIService(new OpenAI.OpenAiOptions()
+                var openAiService = new OpenAIService(new Betalgo.Ranul.OpenAI.OpenAIOptions()
                 {
                     ApiKey = _config.ApiKey
                 });
 
-                // Make a minimal test request (1 token)
+                // Make a minimal test request (tiny output cap)
                 var testRequest = new ChatCompletionCreateRequest
                 {
                     Messages = new[]
@@ -213,7 +213,8 @@ namespace AITestAnalyzer
                         ChatMessage.FromUser("Hi")
                     },
                     Model = _promptConfig.Model,
-                    MaxTokens = 5
+                    MaxCompletionTokens = 16,
+                    ReasoningEffort = _promptConfig.ReasoningEffort
                 };
 
                 var response = await openAiService.ChatCompletion.CreateCompletion(testRequest);

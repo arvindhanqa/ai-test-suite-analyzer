@@ -2,10 +2,10 @@ using System.Text.Json;
 using AITestAnalyzer.Config;
 using AITestAnalyzer.Infrastructure;
 using AITestAnalyzer.Models;
-using OpenAI;
-using OpenAI.Managers;
-using OpenAI.ObjectModels;
-using OpenAI.ObjectModels.RequestModels;
+using Betalgo.Ranul.OpenAI;
+using Betalgo.Ranul.OpenAI.Managers;
+using Betalgo.Ranul.OpenAI.ObjectModels;
+using Betalgo.Ranul.OpenAI.ObjectModels.RequestModels;
 
 namespace AITestAnalyzer.Services
 {
@@ -17,14 +17,16 @@ namespace AITestAnalyzer.Services
     {
         private readonly OpenAIService _openAiService;
         private readonly string _model;
+        private readonly string _reasoningEffort;
 
         public RequirementExtractor(Configuration config, PromptConfig promptConfig)
         {
-            _openAiService = new OpenAIService(new OpenAiOptions()
+            _openAiService = new OpenAIService(new OpenAIOptions()
             {
                 ApiKey = config.ApiKey
             });
             _model = promptConfig.Model;
+            _reasoningEffort = promptConfig.ReasoningEffort;
         }
 
         /// <summary>
@@ -60,7 +62,8 @@ namespace AITestAnalyzer.Services
                 ChatMessage.FromUser(BuildSmartCompressionPrompt(documentText))
                         },
                         Model = _model,
-                        MaxTokens = Constants.TOKENS_REQUIREMENT_EXTRACTION,
+                        MaxCompletionTokens = Constants.TOKENS_REQUIREMENT_EXTRACTION,
+                        ReasoningEffort = _reasoningEffort,
                         Temperature = 0
                     }),
                 isSuccess: result => result?.Successful == true,
