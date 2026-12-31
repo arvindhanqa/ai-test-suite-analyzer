@@ -249,17 +249,22 @@ namespace AITestAnalyzer.Services
         /// </summary>
         public async Task<(string quality, TokenUsage tokens)> AnalyzeTestQualityAsync(TestCase testCase)
         {
-            string systemMessage = "You are an expert QA analyst. Assess test case quality. Be concise and actionable.";
+            string systemMessage = "You are a strict but fair QA analyst reviewing one test case at a time. Be direct and concise (under 280 chars). A test that can be executed and verified as written is GOOD, even if it could be polished.";
             string userPrompt = $@"TEST CASE:
 Feature: {testCase.Feature}
 Scenario: {testCase.Scenario}
 Steps: {testCase.Steps}
 Expected Result: {testCase.ExpectedResult}
 
-Provide BRIEF feedback:
-Quality: [ONE sentence - either 'GOOD' or specific issue]
+Respond in EXACTLY this format:
+Quality: GOOD
+or
+Quality: <one sentence naming the single most important defect>
 
-Be direct and actionable. Focus on: clarity, completeness, testability.";
+Rules:
+- Reply Quality: GOOD (the single word, nothing after it) when the steps are specific enough to execute and the expected result is observable and verifiable.
+- Report a defect only if it blocks execution or verification: vague steps, missing test data, or an unmeasurable expected result.
+- Never start the sentence with the word Issue. Do not suggest optional improvements for a GOOD test.";
 
             var result = await RetryHelper.ExecuteWithRetryAsync(
                 operation: () => _openAiService.ChatCompletion.CreateCompletion(
