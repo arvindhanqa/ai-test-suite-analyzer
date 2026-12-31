@@ -10,6 +10,10 @@ namespace AITestAnalyzer.Config
         public const string DEFAULT_MODEL = "gpt-6-luna";
         public const string DEFAULT_REASONING_EFFORT = "none";
 
+        // GPT-6 Luna standard rates in USD per 1M tokens
+        public const double DEFAULT_INPUT_COST_PER_MILLION = 0.10;
+        public const double DEFAULT_OUTPUT_COST_PER_MILLION = 0.50;
+
         // Token Limits
         public const int TOKENS_QA_MODE = 250;
         public const int TOKENS_BA_MODE = 1000;
@@ -32,6 +36,8 @@ namespace AITestAnalyzer.Config
         //Hash Length
         public const int HASH_LENGTH = 16;
         public const int ESTIMATED_TOKENS_PER_CACHED_TEST = 150;
+        // Assumed input share of an estimated token total: the prompt is long, the reply is about one sentence
+        public const double ESTIMATED_INPUT_SHARE = 0.8;
 
         // Expected Excel column headers (case-insensitive match)
         public const string HeaderTestId = "Test ID";

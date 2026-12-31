@@ -359,7 +359,7 @@ namespace AITestAnalyzer.Services
             row = WriteSectionHeader(ws, row, "COST & PERFORMANCE", 4);
 
             int total = result.AllTestCases.Count;
-            double totalCost = result.TotalTokens * _promptConfig.CostPerToken;
+            double totalCost = _promptConfig.EstimateCost(result.Usage);
 
             var perfData = new (string Label, object Value)[]
             {

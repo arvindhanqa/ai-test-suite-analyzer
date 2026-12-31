@@ -329,7 +329,9 @@ Output file is created alongside the Excel report:
     "cacheHits": 48,
     "apiCalls": 8,
     "totalTokens": 1200,
-    "estimatedCostUsd": 0.00018,
+    "inputTokens": 900,
+    "outputTokens": 300,
+    "estimatedCostUsd": 0.00024,
     "durationSeconds": 12.4
   },
   "summary": {
@@ -407,7 +409,7 @@ AITestAnalyzer/
 ├── Models/
 │   ├── Configuration.cs            # App configuration model
 │   ├── ExtractedRequirement.cs     # Requirement data model
-│   ├── PromptConfig.cs             # AI prompt configuration + cost per token
+│   ├── PromptConfig.cs             # AI prompt configuration + token pricing
 │   ├── TestCase.cs                 # Test case data model
 │   ├── GeneratedTestCase.cs        # GEN Mode: generated test case + pass number + QA score
 │   ├── CritiqueResult.cs           # GEN Mode: KEEP/REVISE/DROP critique result
@@ -545,6 +547,10 @@ dotnet run -- --version
 ---
 
 ## 💰 Cost Analysis
+
+Cost estimates price input and output tokens separately, using `InputCostPerMillion` ($0.10) and `OutputCostPerMillion` ($0.50) in `PromptConfig.json`. Update both if you change the model. The dry-run preview and "cost saved" figures assume 80% of tokens are input.
+
+> The figures below were measured on `gpt-4o-mini`/`gpt-4.1-mini` at a flat $0.15 per 1M tokens. They have not been re-measured on `gpt-6-luna`.
 
 ### QA Mode Token Usage
 

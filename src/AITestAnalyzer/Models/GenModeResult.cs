@@ -16,8 +16,18 @@ namespace AITestAnalyzer.Models
         /// </summary>
         public int TotalPasses { get; set; }
 
-        /// <summary>Total tokens consumed across all passes (generation + critique + refinement)</summary>
-        public int TotalTokens { get; set; }
+        /// <summary>Input and output tokens consumed across all passes (generation + critique + refinement)</summary>
+        public TokenUsage Usage { get; set; }
+
+        /// <summary>
+        /// Total tokens consumed. The setter exists for results cached before
+        /// input and output were tracked separately, and applies an estimated split.
+        /// </summary>
+        public int TotalTokens
+        {
+            get => Usage.Total;
+            set { if (Usage.Total == 0) Usage = TokenUsage.FromEstimatedTotal(value); }
+        }
 
         /// <summary>
         /// Indicates where the requirements markdown came from.

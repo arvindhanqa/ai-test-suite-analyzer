@@ -98,10 +98,10 @@ namespace AITestAnalyzer.Services
 
             result.TestCases = initialTestCases;
             result.TotalPasses = 1;
-            result.TotalTokens += generateTokens;
+            result.Usage += generateTokens;
 
             Console.WriteLine($"   ✅ Pass 1 complete — {initialTestCases.Count} test cases generated " +
-                              $"({generateTokens} tokens)");
+                              $"({generateTokens.Total} tokens)");
 
             // Fail fast if generation produced no parseable test cases
             if (result.TestCases.Count == 0)
@@ -117,7 +117,7 @@ namespace AITestAnalyzer.Services
                 result.TestCases,
                 requirementsMarkdown);
 
-            result.TotalTokens += critiqueTokens;
+            result.Usage += critiqueTokens;
 
             int keepCount = critiques.Count(c => c.Action == Constants.CRITIQUE_KEEP);
             int reviseCount = critiques.Count(c => c.Action == Constants.CRITIQUE_REVISE);
@@ -125,7 +125,7 @@ namespace AITestAnalyzer.Services
 
             Console.WriteLine($"   📊 Critique summary — " +
                               $"KEEP: {keepCount}  REVISE: {reviseCount}  DROP: {dropCount} " +
-                              $"({critiqueTokens} tokens)");
+                              $"({critiqueTokens.Total} tokens)");
 
             // Early exit — nothing to refine
             bool needsRefinement = critiques.Any(c =>
@@ -154,10 +154,10 @@ namespace AITestAnalyzer.Services
 
                 result.TestCases = refined;
                 result.TotalPasses = pass;
-                result.TotalTokens += refineTokens;
+                result.Usage += refineTokens;
 
                 Console.WriteLine($"   ✅ Pass {pass} refinement complete — " +
-                                  $"{refined.Count} test cases ({refineTokens} tokens)");
+                                  $"{refined.Count} test cases ({refineTokens.Total} tokens)");
 
                 // No more passes needed if we've hit the limit
                 if (pass == resolvedMaxPasses)
@@ -173,7 +173,7 @@ namespace AITestAnalyzer.Services
                     result.TestCases,
                     requirementsMarkdown);
 
-                result.TotalTokens += newCritiqueTokens;
+                result.Usage += newCritiqueTokens;
 
                 int newKeep = newCritiques.Count(c => c.Action == Constants.CRITIQUE_KEEP);
                 int newRevise = newCritiques.Count(c => c.Action == Constants.CRITIQUE_REVISE);
@@ -181,7 +181,7 @@ namespace AITestAnalyzer.Services
 
                 Console.WriteLine($"   📊 Critique summary — " +
                                   $"KEEP: {newKeep}  REVISE: {newRevise}  DROP: {newDrop} " +
-                                  $"({newCritiqueTokens} tokens)");
+                                  $"({newCritiqueTokens.Total} tokens)");
 
                 // Early exit — refinement converged
                 bool stillNeedsWork = newCritiques.Any(c =>

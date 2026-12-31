@@ -55,7 +55,6 @@ namespace AITestAnalyzer.IntegrationTests
                 Model = "gpt-6-luna",
                 MaxTokens = 150,
                 Temperature = 0.2,
-                CostPerToken = 0.00000015,
                 SystemMessage = "Test",
                 UserTemplate = "Test"
             };
@@ -68,7 +67,7 @@ namespace AITestAnalyzer.IntegrationTests
             var mockAnalyzer = new Mock<IAIAnalyzer>();
             mockAnalyzer
                 .Setup(a => a.AnalyzeTestQualityAsync(It.IsAny<TestCase>()))
-                .ReturnsAsync(("GOOD - Test passes quality standards", 150));
+                .ReturnsAsync(("GOOD - Test passes quality standards", new TokenUsage(120, 30)));
 
             // ACT
             excelWriter.RenameOriginalSheet();
@@ -84,7 +83,7 @@ namespace AITestAnalyzer.IntegrationTests
             excelWriter.FlushAnalysis();
 
             var results = testCases.Select((tc, i) =>
-                (tc.TestId, "GOOD - Test passes quality standards", 150, "")).ToList();
+                (tc.TestId, "GOOD - Test passes quality standards", new TokenUsage(120, 30), "")).ToList();
 
             excelWriter.CreateQualityIssuesSheet(results);
             excelWriter.CreateStatisticsDashboard(results, DateTime.Now.AddSeconds(-5), DateTime.Now);
@@ -127,7 +126,6 @@ namespace AITestAnalyzer.IntegrationTests
                 Model = "gpt-6-luna",
                 MaxTokens = 1000,
                 Temperature = 0.2,
-                CostPerToken = 0.00000015,
                 SystemMessage = "Test",
                 UserTemplate = "Test"
             };
@@ -141,7 +139,7 @@ namespace AITestAnalyzer.IntegrationTests
                 .Setup(a => a.AnalyzeCoverageAndFeedbackAsync(
                     It.IsAny<TestCase>(),
                     It.IsAny<List<ExtractedRequirement>>()))
-                .ReturnsAsync(("", new List<string> { "FR-AUTH-001", "FR-AUTH-002" }, 800));
+                .ReturnsAsync(("", new List<string> { "FR-AUTH-001", "FR-AUTH-002" }, new TokenUsage(640, 160)));
 
             // Minimal requirements list
             var requirements = new List<ExtractedRequirement>
@@ -165,7 +163,7 @@ namespace AITestAnalyzer.IntegrationTests
             excelWriter.FlushAnalysis();
 
             var results = testCases.Select((tc, i) =>
-                (tc.TestId, "", 800, "FR-AUTH-001, FR-AUTH-002")).ToList();
+                (tc.TestId, "", new TokenUsage(640, 160), "FR-AUTH-001, FR-AUTH-002")).ToList();
 
             excelWriter.CreateCoverageGapSheet(results, requirements);
             excelWriter.CreateBAStatisticsDashboard(
@@ -251,18 +249,17 @@ namespace AITestAnalyzer.IntegrationTests
                 Model = "gpt-6-luna",
                 MaxTokens = 150,
                 Temperature = 0.2,
-                CostPerToken = 0.00000015,
                 SystemMessage = "Test",
                 UserTemplate = "Test"
             };
 
-            var results = new List<(string TestId, string Result, int Tokens, string Coverage)>
+            var results = new List<(string TestId, string Result, TokenUsage Tokens, string Coverage)>
     {
-        ("TC-001", "GOOD - Clear steps", 150, ""),
-        ("TC-002", "GOOD - Well defined", 145, ""),
-        ("TC-003", "INCOMPLETE - Missing expected result", 160, ""),
-        ("TC-004", "GOOD - Complete test", 148, ""),
-        ("TC-005", "GOOD - All fields present", 152, "")
+        ("TC-001", "GOOD - Clear steps", new TokenUsage(120, 30), ""),
+        ("TC-002", "GOOD - Well defined", new TokenUsage(116, 29), ""),
+        ("TC-003", "INCOMPLETE - Missing expected result", new TokenUsage(128, 32), ""),
+        ("TC-004", "GOOD - Complete test", new TokenUsage(119, 29), ""),
+        ("TC-005", "GOOD - All fields present", new TokenUsage(122, 30), "")
     };
 
             // ACT
@@ -294,6 +291,9 @@ namespace AITestAnalyzer.IntegrationTests
             metadata.GetProperty("totalTests").GetInt32().Should().Be(5);
             metadata.GetProperty("cacheHits").GetInt32().Should().Be(2);
             metadata.GetProperty("apiCalls").GetInt32().Should().Be(3);
+            metadata.GetProperty("inputTokens").GetInt32().Should().Be(605);
+            metadata.GetProperty("outputTokens").GetInt32().Should().Be(150);
+            metadata.GetProperty("estimatedCostUsd").GetDouble().Should().BeApproximately(0.0001355, 1e-6);
 
             // Verify summary section
             root.TryGetProperty("summary", out var summary).Should().BeTrue(
@@ -341,7 +341,7 @@ namespace AITestAnalyzer.IntegrationTests
                 .Setup(a => a.GenerateTestCasesAsync(
                     It.IsAny<string>(),
                     It.IsAny<int>()))
-                .ReturnsAsync((expectedTestCases, 500));
+                .ReturnsAsync((expectedTestCases, new TokenUsage(400, 100)));
 
             // ACT
             var (testCases, tokens) = await mockAnalyzer.Object
@@ -350,7 +350,7 @@ namespace AITestAnalyzer.IntegrationTests
             // ASSERT
             testCases.Should().HaveCount(5);
             testCases.First().TestId.Should().Be("TC-GEN-001");
-            tokens.Should().Be(500);
+            tokens.Total.Should().Be(500);
         }
 
         [Fact]
@@ -377,7 +377,7 @@ namespace AITestAnalyzer.IntegrationTests
                 .Setup(a => a.CritiqueTestCasesAsync(
                     It.IsAny<List<GeneratedTestCase>>(),
                     It.IsAny<string>()))
-                .ReturnsAsync((expectedCritiques, 300));
+                .ReturnsAsync((expectedCritiques, new TokenUsage(240, 60)));
 
             // ACT
             var (critiques, tokens) = await mockAnalyzer.Object
@@ -388,7 +388,7 @@ namespace AITestAnalyzer.IntegrationTests
             critiques[0].Action.Should().Be("KEEP");
             critiques[1].Action.Should().Be("REVISE");
             critiques[2].Action.Should().Be("DROP");
-            tokens.Should().Be(300);
+            tokens.Total.Should().Be(300);
         }
 
         [Fact]
@@ -423,7 +423,7 @@ namespace AITestAnalyzer.IntegrationTests
                     It.IsAny<List<GeneratedTestCase>>(),
                     It.IsAny<List<CritiqueResult>>(),
                     It.IsAny<string>()))
-                .ReturnsAsync((refinedTestCases, 400));
+                .ReturnsAsync((refinedTestCases, new TokenUsage(320, 80)));
 
             // ACT
             var (refined, tokens) = await mockAnalyzer.Object
@@ -433,7 +433,7 @@ namespace AITestAnalyzer.IntegrationTests
             refined.Should().HaveCount(2);
             refined.Should().NotContain(t => t.TestId == "TC-GEN-003");
             refined.Should().Contain(t => t.TestId == "TC-GEN-002" && t.PassNumber == 2);
-            tokens.Should().Be(400);
+            tokens.Total.Should().Be(400);
         }
 
         [Fact]
@@ -455,7 +455,6 @@ namespace AITestAnalyzer.IntegrationTests
                 GenModel = "gpt-6-luna",
                 MaxTokens = 150,
                 Temperature = 0.2,
-                CostPerToken = 0.00000015,
                 SystemMessage = "Test",
                 UserTemplate = "Test",
                 GenSystemMessage = "Test",
@@ -483,16 +482,16 @@ namespace AITestAnalyzer.IntegrationTests
 
             mockAnalyzer
                 .Setup(a => a.GenerateTestCasesAsync(It.IsAny<string>(), It.IsAny<int>()))
-                .ReturnsAsync((fakeTestCases, 500));
+                .ReturnsAsync((fakeTestCases, new TokenUsage(400, 100)));
 
             mockAnalyzer
                 .Setup(a => a.CritiqueTestCasesAsync(
                     It.IsAny<List<GeneratedTestCase>>(), It.IsAny<string>()))
-                .ReturnsAsync((fakeCritiques, 300));
+                .ReturnsAsync((fakeCritiques, new TokenUsage(240, 60)));
 
             mockAnalyzer
                 .Setup(a => a.AnalyzeTestQualityAsync(It.IsAny<TestCase>()))
-                .ReturnsAsync(("GOOD - Test passes standards", 150));
+                .ReturnsAsync(("GOOD - Test passes standards", new TokenUsage(120, 30)));
 
             var cache = new TestCaseCache(cacheDir);
             var orchestrator = new GenModeOrchestrator(mockAnalyzer.Object, cache, promptConfig);
@@ -564,7 +563,6 @@ namespace AITestAnalyzer.IntegrationTests
                 GenModel = "gpt-6-luna",
                 MaxTokens = 150,
                 Temperature = 0.2,
-                CostPerToken = 0.00000015,
                 SystemMessage = "Test",
                 UserTemplate = "Test",
                 GenSystemMessage = "Test",
@@ -630,13 +628,13 @@ namespace AITestAnalyzer.IntegrationTests
             // Generate returns 3 initial test cases
             mockAnalyzer
                 .Setup(a => a.GenerateTestCasesAsync(It.IsAny<string>(), It.IsAny<int>()))
-                .ReturnsAsync((initialTestCases, 500));
+                .ReturnsAsync((initialTestCases, new TokenUsage(400, 100)));
 
             // First critique returns 1 KEEP + 1 REVISE + 1 DROP
             mockAnalyzer
                 .Setup(a => a.CritiqueTestCasesAsync(
                     It.IsAny<List<GeneratedTestCase>>(), It.IsAny<string>()))
-                .ReturnsAsync((firstCritiques, 300));
+                .ReturnsAsync((firstCritiques, new TokenUsage(240, 60)));
 
             // Refine returns 2 test cases (TC-GEN-003 dropped, TC-GEN-002 revised)
             mockAnalyzer
@@ -644,12 +642,12 @@ namespace AITestAnalyzer.IntegrationTests
                     It.IsAny<List<GeneratedTestCase>>(),
                     It.IsAny<List<CritiqueResult>>(),
                     It.IsAny<string>()))
-                .ReturnsAsync((refinedTestCases, 400));
+                .ReturnsAsync((refinedTestCases, new TokenUsage(320, 80)));
 
             // QA scoring
             mockAnalyzer
                 .Setup(a => a.AnalyzeTestQualityAsync(It.IsAny<TestCase>()))
-                .ReturnsAsync(("GOOD", 150));
+                .ReturnsAsync(("GOOD", new TokenUsage(120, 30)));
 
             var cache = new TestCaseCache(cacheDir);
             var orchestrator = new GenModeOrchestrator(mockAnalyzer.Object, cache, promptConfig)
@@ -710,7 +708,6 @@ namespace AITestAnalyzer.IntegrationTests
                 GenModel = "gpt-6-luna",
                 MaxTokens = 150,
                 Temperature = 0.2,
-                CostPerToken = 0.00000015,
                 SystemMessage = "Test",
                 UserTemplate = "Test",
                 GenSystemMessage = "Test",
@@ -741,16 +738,16 @@ namespace AITestAnalyzer.IntegrationTests
 
             mockAnalyzer
                 .Setup(a => a.GenerateTestCasesAsync(It.IsAny<string>(), It.IsAny<int>()))
-                .ReturnsAsync((fakeTestCases, 500));
+                .ReturnsAsync((fakeTestCases, new TokenUsage(400, 100)));
 
             mockAnalyzer
                 .Setup(a => a.CritiqueTestCasesAsync(
                     It.IsAny<List<GeneratedTestCase>>(), It.IsAny<string>()))
-                .ReturnsAsync((fakeCritiques, 300));
+                .ReturnsAsync((fakeCritiques, new TokenUsage(240, 60)));
 
             mockAnalyzer
                 .Setup(a => a.AnalyzeTestQualityAsync(It.IsAny<TestCase>()))
-                .ReturnsAsync(("GOOD", 150));
+                .ReturnsAsync(("GOOD", new TokenUsage(120, 30)));
 
             const string requirements = "# Requirements\n- FR-001: Login feature";
             const int targetCount = 1;
@@ -778,14 +775,14 @@ namespace AITestAnalyzer.IntegrationTests
             var mockAnalyzer2 = new Mock<IAIAnalyzer>();
             mockAnalyzer2
                 .Setup(a => a.GenerateTestCasesAsync(It.IsAny<string>(), It.IsAny<int>()))
-                .ReturnsAsync((fakeTestCases, 500));
+                .ReturnsAsync((fakeTestCases, new TokenUsage(400, 100)));
             mockAnalyzer2
                 .Setup(a => a.CritiqueTestCasesAsync(
                     It.IsAny<List<GeneratedTestCase>>(), It.IsAny<string>()))
-                .ReturnsAsync((fakeCritiques, 300));
+                .ReturnsAsync((fakeCritiques, new TokenUsage(240, 60)));
             mockAnalyzer2
                 .Setup(a => a.AnalyzeTestQualityAsync(It.IsAny<TestCase>()))
-                .ReturnsAsync(("GOOD", 150));
+                .ReturnsAsync(("GOOD", new TokenUsage(120, 30)));
 
             var orchestrator2 = new GenModeOrchestrator(mockAnalyzer2.Object, cache, promptConfig)
             {
@@ -840,7 +837,6 @@ namespace AITestAnalyzer.IntegrationTests
                 GenModel = "gpt-6-luna",
                 MaxTokens = 150,
                 Temperature = 0.2,
-                CostPerToken = 0.00000015,
                 SystemMessage = "Test",
                 UserTemplate = "Test",
                 GenSystemMessage = "Test",

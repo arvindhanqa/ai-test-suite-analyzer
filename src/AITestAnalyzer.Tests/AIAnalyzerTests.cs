@@ -29,7 +29,7 @@ namespace AITestAnalyzer.Tests
             };
             mockAnalyzer
                 .Setup(a => a.AnalyzeTestQualityAsync(testCase))
-                .ReturnsAsync(("GOOD - Clear steps and expected result", 150));
+                .ReturnsAsync(("GOOD - Clear steps and expected result", new TokenUsage(120, 30)));
 
             // ACT
             var (quality, tokens) = await mockAnalyzer.Object
@@ -37,7 +37,7 @@ namespace AITestAnalyzer.Tests
 
             // ASSERT
             quality.Should().StartWith("GOOD");
-            tokens.Should().Be(150);
+            tokens.Total.Should().Be(150);
         }
 
         [Fact]
@@ -55,7 +55,7 @@ namespace AITestAnalyzer.Tests
             };
             mockAnalyzer
                 .Setup(a => a.AnalyzeTestQualityAsync(testCase))
-                .ReturnsAsync(("GOOD", 120));
+                .ReturnsAsync(("GOOD", new TokenUsage(96, 24)));
 
             // ACT
             await mockAnalyzer.Object.AnalyzeTestQualityAsync(testCase);
@@ -83,7 +83,7 @@ namespace AITestAnalyzer.Tests
             var requirements = new List<ExtractedRequirement>();
             mockAnalyzer
                 .Setup(a => a.AnalyzeCoverageAndFeedbackAsync(testCase, requirements))
-                .ReturnsAsync(("", new List<string> { "FR-AUTH-001", "FR-AUTH-002" }, 800));
+                .ReturnsAsync(("", new List<string> { "FR-AUTH-001", "FR-AUTH-002" }, new TokenUsage(640, 160)));
 
             // ACT
             var (feedback, coverageIds, tokens) = await mockAnalyzer.Object
@@ -92,7 +92,7 @@ namespace AITestAnalyzer.Tests
             // ASSERT
             coverageIds.Should().HaveCount(2);
             coverageIds.Should().Contain("FR-AUTH-001");
-            tokens.Should().Be(800);
+            tokens.Total.Should().Be(800);
         }
 
         [Fact]
@@ -114,7 +114,7 @@ namespace AITestAnalyzer.Tests
                 .Setup(a => a.GenerateTestCasesAsync(
                     It.IsAny<string>(),
                     It.IsAny<int>()))
-                .ReturnsAsync((expectedTestCases, 500));
+                .ReturnsAsync((expectedTestCases, new TokenUsage(400, 100)));
 
             // ACT
             var (testCases, tokens) = await mockAnalyzer.Object
@@ -123,7 +123,7 @@ namespace AITestAnalyzer.Tests
             // ASSERT
             testCases.Should().HaveCount(5);
             testCases.First().TestId.Should().Be("TC-GEN-001");
-            tokens.Should().Be(500);
+            tokens.Total.Should().Be(500);
         }
 
         [Fact]
@@ -147,7 +147,7 @@ namespace AITestAnalyzer.Tests
                 .Setup(a => a.CritiqueTestCasesAsync(
                     It.IsAny<List<GeneratedTestCase>>(),
                     It.IsAny<string>()))
-                .ReturnsAsync((expectedCritiques, 300));
+                .ReturnsAsync((expectedCritiques, new TokenUsage(240, 60)));
 
             // ACT
             var (critiques, tokens) = await mockAnalyzer.Object
@@ -158,7 +158,7 @@ namespace AITestAnalyzer.Tests
             critiques[0].Action.Should().Be("KEEP");
             critiques[1].Action.Should().Be("REVISE");
             critiques[2].Action.Should().Be("DROP");
-            tokens.Should().Be(300);
+            tokens.Total.Should().Be(300);
         }
 
         [Fact]
@@ -188,7 +188,7 @@ namespace AITestAnalyzer.Tests
                     It.IsAny<List<GeneratedTestCase>>(),
                     It.IsAny<List<CritiqueResult>>(),
                     It.IsAny<string>()))
-                .ReturnsAsync((refinedTestCases, 400));
+                .ReturnsAsync((refinedTestCases, new TokenUsage(320, 80)));
 
             // ACT
             var (refined, tokens) = await mockAnalyzer.Object
@@ -198,7 +198,7 @@ namespace AITestAnalyzer.Tests
             refined.Should().HaveCount(2);
             refined.Should().NotContain(t => t.TestId == "TC-GEN-003");
             refined.Should().Contain(t => t.TestId == "TC-GEN-002" && t.PassNumber == 2);
-            tokens.Should().Be(400);
+            tokens.Total.Should().Be(400);
         }
 
         // ============================================================

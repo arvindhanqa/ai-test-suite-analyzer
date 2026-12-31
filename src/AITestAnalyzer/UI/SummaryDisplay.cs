@@ -56,13 +56,14 @@ namespace AITestAnalyzer.UI
         /// - 56 tests, 3 cache hits, 53 API calls, 100% issues → Shows all sections with appropriate colors
         /// - Cache disabled (--no-cache) → Shows warning instead of cache section
         /// </remarks>
-        public static void Display(List<(string TestId, string Result, int Tokens, string Coverage)> results,
+        public static void Display(List<(string TestId, string Result, TokenUsage Tokens, string Coverage)> results,
                                   DateTime startTime, DateTime endTime, string outputPath, int cacheHits, int apiCalls, bool cacheEnabled, PromptConfig promptConfig, AnalysisMode analysisMode = AnalysisMode.QA)
         {
             int goodTests = results.Count(r => r.Result.StartsWith("GOOD", StringComparison.OrdinalIgnoreCase));
             int issueTests = results.Count - goodTests;
-            int totalTokens = results.Sum(r => r.Tokens);
-            double totalCost = totalTokens * promptConfig.CostPerToken;
+            TokenUsage usage = results.Sum(r => r.Tokens);
+            int totalTokens = usage.Total;
+            double totalCost = promptConfig.EstimateCost(usage);
             int avgTokens = results.Count > 0 ? totalTokens / results.Count : 0;
             var duration = (endTime - startTime).TotalSeconds;
 
@@ -99,7 +100,7 @@ namespace AITestAnalyzer.UI
                     // Calculate savings (approximate)
                     int avgTokensPerTest = Constants.ESTIMATED_TOKENS_PER_CACHED_TEST; // Estimated average
                     int savedTokens = cacheHits * avgTokensPerTest;
-                    double savedCost = savedTokens * promptConfig.CostPerToken;
+                    double savedCost = promptConfig.EstimateCost(TokenUsage.FromEstimatedTotal(savedTokens));
 
                     Console.ForegroundColor = ConsoleColor.Green;
                     Console.Write("💰 ");

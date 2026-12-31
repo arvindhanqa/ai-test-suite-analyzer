@@ -8,7 +8,7 @@ namespace AITestAnalyzer.Services
     public static class JsonExporter
     {
         public static string Export(
-            List<(string TestId, string Result, int Tokens, string Coverage)> results,
+            List<(string TestId, string Result, TokenUsage Tokens, string Coverage)> results,
             AnalysisMode analysisMode,
             int cacheHits,
             int apiCalls,
@@ -17,8 +17,8 @@ namespace AITestAnalyzer.Services
             PromptConfig promptConfig,
             string outputPath)
         {
-            int totalTokens = results.Sum(r => r.Tokens);
-            double totalCost = totalTokens * promptConfig.CostPerToken;
+            TokenUsage usage = results.Sum(r => r.Tokens);
+            double totalCost = promptConfig.EstimateCost(usage);
             double durationSeconds = (endTime - startTime).TotalSeconds;
 
             int goodTests = results.Count(r => r.Result.StartsWith(Constants.RESULT_GOOD));
@@ -35,7 +35,9 @@ namespace AITestAnalyzer.Services
                     totalTests = results.Count,
                     cacheHits,
                     apiCalls,
-                    totalTokens,
+                    totalTokens = usage.Total,
+                    inputTokens = usage.Input,
+                    outputTokens = usage.Output,
                     estimatedCostUsd = Math.Round(totalCost, 6),
                     durationSeconds = Math.Round(durationSeconds, 1)
                 },
@@ -51,7 +53,7 @@ namespace AITestAnalyzer.Services
                     testId = r.TestId,
                     analysis = r.Result,
                     coverage = r.Coverage,
-                    tokens = r.Tokens
+                    tokens = r.Tokens.Total
                 })
             };
 
@@ -86,7 +88,7 @@ namespace AITestAnalyzer.Services
                 t.QAScore.StartsWith(Constants.RESULT_ERROR_PREFIX, StringComparison.OrdinalIgnoreCase));
             int issueCount = total - goodCount - errorCount;
             int revisedCount = result.TestCases.Count(t => t.PassNumber > 1);
-            double totalCost = result.TotalTokens * promptConfig.CostPerToken;
+            double totalCost = promptConfig.EstimateCost(result.Usage);
 
             var export = new
             {
@@ -96,6 +98,8 @@ namespace AITestAnalyzer.Services
                     requirementsSource = result.RequirementsSource,
                     totalPasses = result.TotalPasses,
                     totalTokens = result.TotalTokens,
+                    inputTokens = result.Usage.Input,
+                    outputTokens = result.Usage.Output,
                     estimatedCostUsd = Math.Round(totalCost, 6),
                     durationSeconds = Math.Round(elapsed.TotalSeconds, 1)
                 },

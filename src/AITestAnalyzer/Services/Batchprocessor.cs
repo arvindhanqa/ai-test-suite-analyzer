@@ -198,13 +198,13 @@ namespace AITestAnalyzer.Services
         // ============================================================
         // HELPER: Process all tests in a single batch file
         // ============================================================
-        private async Task<(List<(string TestId, string Result, int Tokens, string Coverage)> results, int cacheHits, int apiCalls)>
+        private async Task<(List<(string TestId, string Result, TokenUsage Tokens, string Coverage)> results, int cacheHits, int apiCalls)>
             ProcessBatchTestsAsync(
                 ExcelReader excelReader, ExcelWriter excelWriter, AIAnalyzer aiAnalyzer,
                 ITestCaseCache? cache, List<ExtractedRequirement> requirements,
                 AnalysisMode analysisMode, bool useCache, int testsToAnalyze, DateTime fileStartTime)
         {
-            var results = new List<(string TestId, string Result, int Tokens, string Coverage)>();
+            var results = new List<(string TestId, string Result, TokenUsage Tokens, string Coverage)>();
             var progressTracker = new ProgressTracker(testsToAnalyze, fileStartTime);
             int cacheHits = 0;
             int apiCalls = 0;
@@ -223,13 +223,13 @@ namespace AITestAnalyzer.Services
 
                     string quality;
                     string coverage;
-                    int tokens;
+                    TokenUsage tokens;
 
                     if (useCache && cache != null && cache.TryGetCached(cacheHash, out CachedResult? cachedResult, CACHE_MAX_AGE_DAYS))
                     {
                         quality = cachedResult!.Quality;
                         coverage = cachedResult.Coverage;
-                        tokens = 0;
+                        tokens = default;
                         cacheHits++;
                     }
                     else
@@ -238,7 +238,7 @@ namespace AITestAnalyzer.Services
 
                         if (useCache && cache != null && ResultCachePolicy.IsCacheable(quality))
                         {
-                            cache.AddToCache(testCase.TestId, cacheHash, quality, coverage, tokens);
+                            cache.AddToCache(testCase.TestId, cacheHash, quality, coverage, tokens.Total);
                         }
 
                         apiCalls++;
@@ -251,7 +251,7 @@ namespace AITestAnalyzer.Services
                 }
                 catch (Exception ex)
                 {
-                    results.Add(($"Row{rowNumber}", $"ERROR: Failed to process row {rowNumber} — {ex.Message}", 0, ""));
+                    results.Add(($"Row{rowNumber}", $"ERROR: Failed to process row {rowNumber} — {ex.Message}", default, ""));
                     excelWriter.WriteAnalysis(rowNumber, $"ERROR: Failed to process row {rowNumber} — {ex.Message}", "None", analysisMode);
                 }
             }
@@ -265,7 +265,7 @@ namespace AITestAnalyzer.Services
         // ============================================================
         // HELPER: Call AI for QA or BA mode — single test
         // ============================================================
-        private async Task<(string quality, string coverage, int tokens)> CallAIAsync(
+        private async Task<(string quality, string coverage, TokenUsage tokens)> CallAIAsync(
             AIAnalyzer aiAnalyzer, TestCase testCase,
             List<ExtractedRequirement> requirements, AnalysisMode analysisMode)
         {
@@ -286,7 +286,7 @@ namespace AITestAnalyzer.Services
         // ============================================================
         private void CreateBatchOutputSheets(
             ExcelWriter excelWriter,
-            List<(string TestId, string Result, int Tokens, string Coverage)> results,
+            List<(string TestId, string Result, TokenUsage Tokens, string Coverage)> results,
             List<ExtractedRequirement> requirements,
             AnalysisMode analysisMode, DateTime startTime, DateTime endTime, int cacheHits)
         {
@@ -313,7 +313,7 @@ namespace AITestAnalyzer.Services
         // ============================================================
         private void CalculateFileResult(
             FileResult result,
-            List<(string TestId, string Result, int Tokens, string Coverage)> results,
+            List<(string TestId, string Result, TokenUsage Tokens, string Coverage)> results,
             AnalysisMode analysisMode, int cacheHits, int apiCalls,
             DateTime startTime, DateTime endTime)
         {
@@ -334,8 +334,9 @@ namespace AITestAnalyzer.Services
             }
 
             result.ErrorTests = results.Count(r => r.Result.StartsWith("ERROR:"));
-            result.TotalTokens = results.Sum(r => r.Tokens);
-            result.TotalCost = result.TotalTokens * _promptConfig.CostPerToken;
+            TokenUsage usage = results.Sum(r => r.Tokens);
+            result.TotalTokens = usage.Total;
+            result.TotalCost = _promptConfig.EstimateCost(usage);
             result.TimeTaken = (endTime - startTime).TotalSeconds;
             result.CacheHits = cacheHits;
             result.ApiCalls = apiCalls;
@@ -626,7 +627,7 @@ namespace AITestAnalyzer.Services
                 if (totalCacheHits > 0)
                 {
                     int savedTokens = totalCacheHits * Constants.ESTIMATED_TOKENS_PER_CACHED_TEST; // Estimated
-                    double savedCost = savedTokens * _promptConfig.CostPerToken;
+                    double savedCost = _promptConfig.EstimateCost(TokenUsage.FromEstimatedTotal(savedTokens));
                     Console.ForegroundColor = ConsoleColor.Green;
                     Console.WriteLine($"   💰 Tokens saved:      ~{savedTokens:N0}");
                     Console.WriteLine($"   💵 Cost saved:        ~${savedCost:F6}");

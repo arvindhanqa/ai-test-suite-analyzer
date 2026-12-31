@@ -15,7 +15,6 @@ namespace AITestAnalyzer.Tests
             GenModel = "gpt-6-luna",
             MaxTokens = 150,
             Temperature = 0.2,
-            CostPerToken = 0.00000015,
             SystemMessage = "Test",
             UserTemplate = "Test",
             GenSystemMessage = "Test",
@@ -92,7 +91,7 @@ namespace AITestAnalyzer.Tests
 
             mockAnalyzer
                 .Setup(a => a.GenerateTestCasesAsync(It.IsAny<string>(), It.IsAny<int>()))
-                .ReturnsAsync((new List<GeneratedTestCase>(), 500));
+                .ReturnsAsync((new List<GeneratedTestCase>(), new TokenUsage(400, 100)));
 
             var cache = new TestCaseCache(cacheDir);
             var orchestrator = new GenModeOrchestrator(mockAnalyzer.Object, cache, CreatePromptConfig());
@@ -124,13 +123,13 @@ namespace AITestAnalyzer.Tests
             var mockAnalyzer = new Mock<IAIAnalyzer>();
             mockAnalyzer
                 .Setup(a => a.GenerateTestCasesAsync(It.IsAny<string>(), It.IsAny<int>()))
-                .ReturnsAsync((fakeTestCases, 500));
+                .ReturnsAsync((fakeTestCases, new TokenUsage(400, 100)));
             mockAnalyzer
                 .Setup(a => a.CritiqueTestCasesAsync(It.IsAny<List<GeneratedTestCase>>(), It.IsAny<string>()))
-                .ReturnsAsync((allKeepCritiques, 300));
+                .ReturnsAsync((allKeepCritiques, new TokenUsage(240, 60)));
             mockAnalyzer
                 .Setup(a => a.AnalyzeTestQualityAsync(It.IsAny<TestCase>()))
-                .ReturnsAsync(("GOOD", 150));
+                .ReturnsAsync(("GOOD", new TokenUsage(120, 30)));
 
             var cache = new TestCaseCache(cacheDir);
             var orchestrator = new GenModeOrchestrator(mockAnalyzer.Object, cache, CreatePromptConfig())
@@ -175,19 +174,19 @@ namespace AITestAnalyzer.Tests
             var mockAnalyzer = new Mock<IAIAnalyzer>();
             mockAnalyzer
                 .Setup(a => a.GenerateTestCasesAsync(It.IsAny<string>(), It.IsAny<int>()))
-                .ReturnsAsync((fakeTestCases, 500));
+                .ReturnsAsync((fakeTestCases, new TokenUsage(400, 100)));
             mockAnalyzer
                 .Setup(a => a.CritiqueTestCasesAsync(It.IsAny<List<GeneratedTestCase>>(), It.IsAny<string>()))
-                .ReturnsAsync((reviseCritiques, 300));
+                .ReturnsAsync((reviseCritiques, new TokenUsage(240, 60)));
             mockAnalyzer
                 .Setup(a => a.RefineTestCasesAsync(
                     It.IsAny<List<GeneratedTestCase>>(),
                     It.IsAny<List<CritiqueResult>>(),
                     It.IsAny<string>()))
-                .ReturnsAsync((fakeTestCases, 400));
+                .ReturnsAsync((fakeTestCases, new TokenUsage(320, 80)));
             mockAnalyzer
                 .Setup(a => a.AnalyzeTestQualityAsync(It.IsAny<TestCase>()))
-                .ReturnsAsync(("GOOD", 150));
+                .ReturnsAsync(("GOOD", new TokenUsage(120, 30)));
 
             var cache = new TestCaseCache(cacheDir);
             var orchestrator = new GenModeOrchestrator(mockAnalyzer.Object, cache, CreatePromptConfig())

@@ -16,7 +16,6 @@ namespace AITestAnalyzer.Tests
         {
             Model = "gpt-6-luna",
             GenModel = "gpt-6-luna",
-            CostPerToken = 0.00000015
         };
 
         private GenModeResult CreateFakeGenModeResult(int testCount = 3) => new GenModeResult

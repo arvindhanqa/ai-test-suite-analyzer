@@ -16,7 +16,16 @@ namespace AITestAnalyzer.Models
 
         public string SystemMessage { get; set; } = "";
         public string UserTemplate { get; set; } = "";
-        public double CostPerToken { get; set; }
+
+        /// <summary>USD per 1M input tokens. Update together with the model.</summary>
+        public double InputCostPerMillion { get; set; } = Constants.DEFAULT_INPUT_COST_PER_MILLION;
+
+        /// <summary>USD per 1M output tokens. Update together with the model.</summary>
+        public double OutputCostPerMillion { get; set; } = Constants.DEFAULT_OUTPUT_COST_PER_MILLION;
+
+        /// <summary>Estimated cost in USD for the given token usage.</summary>
+        public double EstimateCost(TokenUsage usage) =>
+            (usage.Input * InputCostPerMillion + usage.Output * OutputCostPerMillion) / 1_000_000;
 
         /// <summary>
         /// OpenAI model used for GEN Mode (generate, critique, refine passes).

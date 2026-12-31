@@ -269,8 +269,8 @@ namespace AITestAnalyzer
                 }
 
                 int apiCallsNeeded = testsToCheck - cacheHits;
-                double estimatedTokens = apiCallsNeeded * promptConfig.MaxTokens;
-                double estimatedCost = estimatedTokens * promptConfig.CostPerToken;
+                int estimatedTokens = apiCallsNeeded * promptConfig.MaxTokens;
+                double estimatedCost = promptConfig.EstimateCost(TokenUsage.FromEstimatedTotal(estimatedTokens));
                 double cachePercent = testsToCheck > 0 ? (cacheHits * 100.0 / testsToCheck) : 0;
 
                 WriteHeader("📊 Analysis Preview:");
@@ -612,7 +612,7 @@ namespace AITestAnalyzer
                 WriteSuccess($"Total tokens:         {result.TotalTokens:N0}");
                 WriteSuccess($"Elapsed time:         {elapsed.TotalSeconds:F1}s");
 
-                double cost = result.TotalTokens * promptConfig.CostPerToken;
+                double cost = promptConfig.EstimateCost(result.Usage);
                 WriteSuccess($"Estimated cost:       ${cost:F6}");
 
                 // ── EXCEL OUTPUT ──────────────────────────────────────
@@ -748,7 +748,7 @@ namespace AITestAnalyzer
                 WriteSuccess($"Total passes:         {result.TotalPasses}");
                 WriteSuccess($"Total tokens:         {result.TotalTokens:N0}");
                 WriteSuccess($"Elapsed time:         {elapsed.TotalSeconds:F1}s");
-                WriteSuccess($"Estimated cost:       ${result.TotalTokens * promptConfig.CostPerToken:F6}");
+                WriteSuccess($"Estimated cost:       ${promptConfig.EstimateCost(result.Usage):F6}");
 
                 // Excel output
                 Console.WriteLine();
@@ -1081,12 +1081,12 @@ namespace AITestAnalyzer
         // ============================================================
         // HELPER: Process all test cases — QA and BA mode
         // ============================================================
-        private static async Task<(List<(string TestId, string Result, int Tokens, string Coverage)> results, int cacheHits, int apiCalls)>
+        private static async Task<(List<(string TestId, string Result, TokenUsage Tokens, string Coverage)> results, int cacheHits, int apiCalls)>
             ProcessTestsAsync(ExcelReader excelReader, ExcelWriter excelWriter, IAIAnalyzer aiAnalyzer,
                 ITestCaseCache? cache, List<ExtractedRequirement> requirements,
                 SelectionResult selection, bool useCache, int totalTests)
         {
-            var results = new List<(string TestId, string Result, int Tokens, string Coverage)>();
+            var results = new List<(string TestId, string Result, TokenUsage Tokens, string Coverage)>();
             int cacheHits = 0;
             int apiCalls = 0;
             int processedCount = 0;
@@ -1105,7 +1105,7 @@ namespace AITestAnalyzer
 
                 string quality;
                 string coverage;
-                int tokens;
+                TokenUsage tokens;
 
                 if (analysisMode == AnalysisMode.QA)
                 {
@@ -1137,12 +1137,12 @@ namespace AITestAnalyzer
         // ============================================================
         // HELPER: Process single test in QA mode
         // ============================================================
-        private static async Task<(string quality, string coverage, int tokens, int cacheHits, int apiCalls)>
+        private static async Task<(string quality, string coverage, TokenUsage tokens, int cacheHits, int apiCalls)>
             ProcessQATestAsync(TestCase testCase, IAIAnalyzer aiAnalyzer, ITestCaseCache? cache,
                 bool useCache, int cacheHits, int apiCalls)
         {
             string quality;
-            int tokens;
+            TokenUsage tokens;
 
             if (useCache && cache != null)
             {
@@ -1150,14 +1150,14 @@ namespace AITestAnalyzer
                 if (cache.TryGetCached(hash, out CachedResult? cachedResult, CACHE_MAX_AGE_DAYS))
                 {
                     quality = cachedResult!.Quality;
-                    tokens = 0;
+                    tokens = default;
                     cacheHits++;
                 }
                 else
                 {
                     (quality, tokens) = await aiAnalyzer.AnalyzeTestQualityAsync(testCase);
                     if (ResultCachePolicy.IsCacheable(quality))
-                        cache.AddToCache(testCase.TestId, hash, quality, "", tokens);
+                        cache.AddToCache(testCase.TestId, hash, quality, "", tokens.Total);
                     apiCalls++;
                     await Task.Delay(Constants.RETRY_DELAY_MS, _cts.Token)
                         .ContinueWith(_ => { }, TaskContinuationOptions.None);
@@ -1176,13 +1176,13 @@ namespace AITestAnalyzer
         // ============================================================
         // HELPER: Process single test in BA mode
         // ============================================================
-        private static async Task<(string quality, string coverage, int tokens, int cacheHits, int apiCalls)>
+        private static async Task<(string quality, string coverage, TokenUsage tokens, int cacheHits, int apiCalls)>
             ProcessBATestAsync(TestCase testCase, IAIAnalyzer aiAnalyzer, ITestCaseCache? cache,
                 List<ExtractedRequirement> requirements, bool useCache, int cacheHits, int apiCalls)
         {
             string quality;
             string coverage;
-            int tokens;
+            TokenUsage tokens;
 
             if (useCache && cache != null)
             {
@@ -1193,7 +1193,7 @@ namespace AITestAnalyzer
                 {
                     quality = cachedResult!.Quality;
                     coverage = cachedResult!.Coverage;
-                    tokens = 0;
+                    tokens = default;
                     cacheHits++;
                 }
                 else
@@ -1203,7 +1203,7 @@ namespace AITestAnalyzer
                     coverage = string.Join(", ", coverageIds);
                     tokens = tokensUsed;
                     if (ResultCachePolicy.IsCacheable(quality))
-                        cache.AddToCache(testCase.TestId, baHash, quality, coverage, tokens);
+                        cache.AddToCache(testCase.TestId, baHash, quality, coverage, tokens.Total);
                     apiCalls++;
                     await Task.Delay(1000);
                 }
@@ -1245,7 +1245,7 @@ namespace AITestAnalyzer
         // HELPER: Create output sheets (QA or BA)
         // ============================================================
         private static void CreateOutputSheets(ExcelWriter excelWriter,
-            List<(string TestId, string Result, int Tokens, string Coverage)> results,
+            List<(string TestId, string Result, TokenUsage Tokens, string Coverage)> results,
             List<ExtractedRequirement> requirements,
             AnalysisMode analysisMode, DateTime startTime, DateTime endTime, int cacheHits)
         {
@@ -1407,7 +1407,8 @@ namespace AITestAnalyzer
                 ReasoningEffort = configBuilder["ReasoningEffort"] ?? Constants.DEFAULT_REASONING_EFFORT,
                 SystemMessage = configBuilder["SystemMessage"] ?? "You are an expert QA analyzer.",
                 UserTemplate = configBuilder["UserTemplate"] ?? "Analyze: {Scenario}",
-                CostPerToken = double.Parse(configBuilder["CostPerToken"] ?? "0.00000015", CultureInfo.InvariantCulture),
+                InputCostPerMillion = configBuilder.GetValue("InputCostPerMillion", Constants.DEFAULT_INPUT_COST_PER_MILLION),
+                OutputCostPerMillion = configBuilder.GetValue("OutputCostPerMillion", Constants.DEFAULT_OUTPUT_COST_PER_MILLION),
                 // ARCH Mode fields
                 ArchStructureSystemPrompt = configBuilder["ArchStructureSystemPrompt"] ?? "",
                 ArchGenSystemPrompt = configBuilder["ArchGenSystemPrompt"] ?? "",

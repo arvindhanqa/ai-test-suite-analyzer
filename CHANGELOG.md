@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - All modes now use `gpt-6-luna`, replacing the retiring `gpt-4o-mini` and `gpt-4.1-mini`
 - Requests send `max_completion_tokens` instead of `max_tokens`, and `reasoning_effort` (new `ReasoningEffort` setting in `PromptConfig.json`, default `none`)
 - Replaced `Betalgo.OpenAI` 8.7.2 with its renamed successor `Betalgo.Ranul.OpenAI` 9.2.6
+- Cost estimates price input and output tokens separately. `InputCostPerMillion` and `OutputCostPerMillion` replace `CostPerToken` in `PromptConfig.json`
+- JSON export metadata includes `inputTokens` and `outputTokens`
 
 ## [2.0.0] - 2026-06-19
 

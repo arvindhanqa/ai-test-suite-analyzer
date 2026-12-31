@@ -24,7 +24,7 @@ namespace AITestAnalyzer.Services
         /// <returns>
         /// A tuple of the generated integration test cases and the total tokens consumed.
         /// </returns>
-        Task<(List<GeneratedTestCase> TestCases, int TokensUsed)> GenerateIntegrationTestsAsync(string requirementsMarkdown, List<IntegrationFlow> flows, List<GeneratedTestCase> allSectionTests, CancellationToken cancellationToken = default);
+        Task<(List<GeneratedTestCase> TestCases, TokenUsage TokensUsed)> GenerateIntegrationTestsAsync(string requirementsMarkdown, List<IntegrationFlow> flows, List<GeneratedTestCase> allSectionTests, CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Analyses the full requirements document and produces an architecture plan
@@ -58,7 +58,7 @@ namespace AITestAnalyzer.Services
         /// <returns>
         /// A tuple of the generated test cases and the total tokens consumed.
         /// </returns>
-        Task<(List<GeneratedTestCase> TestCases, int TokensUsed)> GenerateTestCasesForSectionAsync( SectionTestPlan plan, string requirementsMarkdown, CancellationToken cancellationToken = default);
+        Task<(List<GeneratedTestCase> TestCases, TokenUsage TokensUsed)> GenerateTestCasesForSectionAsync( SectionTestPlan plan, string requirementsMarkdown, CancellationToken cancellationToken = default);
 
         /// <summary>
         /// QA MODE: Analyzes a single test case for quality without requirements.
@@ -71,7 +71,7 @@ namespace AITestAnalyzer.Services
         /// - quality: "GOOD" or a specific, actionable issue description
         /// - tokens: total tokens consumed by this API call (0 if cached)
         /// </returns>
-        Task<(string quality, int tokens)> AnalyzeTestQualityAsync(TestCase testCase);
+        Task<(string quality, TokenUsage tokens)> AnalyzeTestQualityAsync(TestCase testCase);
 
         /// <summary>
         /// BA MODE: Analyzes test coverage against a list of extracted requirements.
@@ -86,7 +86,7 @@ namespace AITestAnalyzer.Services
         /// - coverageIds: list of requirement IDs this test case touches
         /// - tokens: total tokens consumed by this API call (0 if cached)
         /// </returns>
-        Task<(string reqFeedback, List<string> coverageIds, int tokens)> AnalyzeCoverageAndFeedbackAsync(
+        Task<(string reqFeedback, List<string> coverageIds, TokenUsage tokens)> AnalyzeCoverageAndFeedbackAsync(
             TestCase testCase,
             List<ExtractedRequirement> requirements);
 
@@ -104,7 +104,7 @@ namespace AITestAnalyzer.Services
         /// - Tokens: total tokens consumed by this API call
         /// Returns empty list if API call fails after retries.
         /// </returns>
-        Task<(List<GeneratedTestCase> TestCases, int Tokens)> GenerateTestCasesAsync(
+        Task<(List<GeneratedTestCase> TestCases, TokenUsage Tokens)> GenerateTestCasesAsync(
             string requirementsMarkdown,
             int targetCount);
 
@@ -129,7 +129,7 @@ namespace AITestAnalyzer.Services
         /// REVISE = valid but needs improvement — apply Reason as feedback in REFINE pass.
         /// DROP = duplicate, irrelevant, or untestable — remove in REFINE pass.
         /// </remarks>
-        Task<(List<CritiqueResult> Critiques, int Tokens)> CritiqueTestCasesAsync(
+        Task<(List<CritiqueResult> Critiques, TokenUsage Tokens)> CritiqueTestCasesAsync(
             List<GeneratedTestCase> testCases,
             string requirementsMarkdown);
 
@@ -152,7 +152,7 @@ namespace AITestAnalyzer.Services
         /// Short-circuits immediately if all critiques are KEEP — no API call is made.
         /// REVISE items have their PassNumber incremented to reflect the refinement pass number.
         /// </remarks>
-        Task<(List<GeneratedTestCase> Refined, int Tokens)> RefineTestCasesAsync(
+        Task<(List<GeneratedTestCase> Refined, TokenUsage Tokens)> RefineTestCasesAsync(
             List<GeneratedTestCase> testCases,
             List<CritiqueResult> critiques,
             string requirementsMarkdown);

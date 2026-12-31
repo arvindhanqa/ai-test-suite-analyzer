@@ -294,7 +294,7 @@ namespace AITestAnalyzer.Services
         /// EXAMPLE OUTPUT:
         /// - 56 tests analyzed, 52 have issues → sheet contains 52 rows + header + summary = 54 rows total
         /// </remarks>
-        public void CreateQualityIssuesSheet(List<(string TestId, string Result, int Tokens, string Coverage)> results)
+        public void CreateQualityIssuesSheet(List<(string TestId, string Result, TokenUsage Tokens, string Coverage)> results)
         {
             try
             {
@@ -415,7 +415,7 @@ namespace AITestAnalyzer.Services
         /// - Freeze panes (keeps title visible when scrolling)
         /// - Medium borders around entire used range
         /// </remarks>
-        public void CreateStatisticsDashboard(List<(string TestId, string Result, int Tokens, string Coverage)> results, DateTime startTime, DateTime endTime)
+        public void CreateStatisticsDashboard(List<(string TestId, string Result, TokenUsage Tokens, string Coverage)> results, DateTime startTime, DateTime endTime)
         {
             try
             {
@@ -437,8 +437,9 @@ namespace AITestAnalyzer.Services
                         int goodTests = results.Count(r => r.Result == "GOOD");
                         int issueTests = results.Count(r => r.Result != "GOOD" && !r.Result.StartsWith("ERROR:"));
                         int errorTests = results.Count(r => r.Result.StartsWith("ERROR:"));
-                        int totalTokens = results.Sum(r => r.Tokens);
-                        double totalCost = totalTokens * _promptConfig.CostPerToken;
+                        TokenUsage usage = results.Sum(r => r.Tokens);
+                        int totalTokens = usage.Total;
+                        double totalCost = _promptConfig.EstimateCost(usage);
                         int avgTokens = totalTests > 0 ? totalTokens / totalTests : 0;
                         double timeTaken = (endTime - startTime).TotalSeconds;
                         double qualityScore = totalTests > 0 ? (goodTests * 100.0 / totalTests) : 0;
@@ -641,7 +642,7 @@ namespace AITestAnalyzer.Services
         // requirement ID → list of TestIds that cover it
         // ============================================================
         private Dictionary<string, List<string>> BuildCoverageMap(
-            List<(string TestId, string Result, int Tokens, string Coverage)> results,
+            List<(string TestId, string Result, TokenUsage Tokens, string Coverage)> results,
             List<ExtractedRequirement> requirements)
         {
             // Initialize every requirement with an empty list
@@ -680,7 +681,7 @@ namespace AITestAnalyzer.Services
         // METHOD: Create Coverage Gap Summary Sheet (BA Mode only)
         // ============================================================
         public void CreateCoverageGapSheet(
-            List<(string TestId, string Result, int Tokens, string Coverage)> results,
+            List<(string TestId, string Result, TokenUsage Tokens, string Coverage)> results,
             List<ExtractedRequirement> requirements)
         {
             try
@@ -857,9 +858,9 @@ namespace AITestAnalyzer.Services
         // METHOD: Create Statistics dashboard Like QA mode  Sheet (BA Mode only)
         // ============================================================
         public void CreateBAStatisticsDashboard(
-    List<(string TestId, string Result, int Tokens, string Coverage)> results,
+    List<(string TestId, string Result, TokenUsage Tokens, string Coverage)> results,
     List<ExtractedRequirement> requirements,
-    int totalTokens,
+    TokenUsage usage,
     int cacheHits,
     TimeSpan elapsed)
         {
@@ -982,13 +983,13 @@ namespace AITestAnalyzer.Services
                         row++;
 
                         int apiCalls = results.Count - cacheHits;
-                        double estimatedCost = totalTokens * _promptConfig.CostPerToken;
+                        double estimatedCost = _promptConfig.EstimateCost(usage);
 
                         var perfData = new[]
                         {
         ("Test Cases Analyzed", results.Count.ToString()),
         ("Requirements Analyzed", total.ToString()),
-        ("Total Tokens Used", totalTokens.ToString("N0")),
+        ("Total Tokens Used", usage.Total.ToString("N0")),
         ("API Calls Made", apiCalls.ToString()),
         ("Cache Hits", cacheHits.ToString()),
         ("Estimated Cost", $"${estimatedCost:F4} USD"),
@@ -1301,7 +1302,7 @@ namespace AITestAnalyzer.Services
                             System.Drawing.ColorTranslator.FromHtml("#D9E1F2"));
                         row++;
 
-                        double totalCost = result.TotalTokens * _promptConfig.CostPerToken;
+                        double totalCost = _promptConfig.EstimateCost(result.Usage);
 
                         var perfData = new[]
                         {

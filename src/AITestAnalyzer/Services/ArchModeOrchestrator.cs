@@ -128,7 +128,7 @@ namespace AITestAnalyzer.Services
         private async Task<ArchModeResult> RunGenerationAsync( ArchitecturePlan plan, string requirementsMarkdown, string requirementsSource, CancellationToken cancellationToken)
         {
             var allSectionTests = new List<GeneratedTestCase>();
-            int totalTokens = 0;
+            TokenUsage totalTokens = default;
             int sectionNumber = 0;
 
             // Step 1 — Generate tests for each section sequentially
@@ -148,7 +148,7 @@ namespace AITestAnalyzer.Services
 
                 Console.WriteLine(
                     $"  ✅ {testCases.Count} test cases generated " +
-                    $"({tokens:N0} tokens)");
+                    $"({tokens.Total:N0} tokens)");
             }
 
             Console.WriteLine(
@@ -158,7 +158,7 @@ namespace AITestAnalyzer.Services
 
             // Step 2 — Generate integration tests (only if the plan has valid cross-section flows)
             List<GeneratedTestCase> integrationTests = new();
-            int integrationTokens = 0;
+            TokenUsage integrationTokens = default;
 
             if (plan.IntegrationFlows.Count > 0)
             {
@@ -176,7 +176,7 @@ namespace AITestAnalyzer.Services
 
                 Console.WriteLine(
                     $"  ✅ {integrationTests.Count} integration test cases generated " +
-                    $"({integrationTokens:N0} tokens)");
+                    $"({integrationTokens.Total:N0} tokens)");
             }
             else
             {
@@ -192,14 +192,14 @@ namespace AITestAnalyzer.Services
             Console.WriteLine(
                 $"\n✅ Generation complete — " +
                 $"{allTestCases.Count} total test cases " +
-                $"({totalTokens:N0} tokens used).");
+                $"({totalTokens.Total:N0} tokens used).");
 
             return new ArchModeResult
             {
                 Plan = plan,
                 AllTestCases = allTestCases,
                 TotalPasses = plan.Sections.Count + 1, // one pass per section + integration
-                TotalTokens = totalTokens,
+                Usage = totalTokens,
                 RequirementsSource = requirementsSource,
                 GeneratedAt = DateTime.UtcNow
             };

@@ -3,7 +3,8 @@
   "Model": "gpt-6-luna",
   "Temperature": 0.2,
   "ReasoningEffort": "none",
-  "CostPerToken": 0.00000015,
+  "InputCostPerMillion": 0.10,
+  "OutputCostPerMillion": 0.50,
   "SystemMessage": "You are an expert QA analyst. Provide CONCISE, tweet-style feedback (under 280 chars). Be direct and actionable.",
   "UserTemplate": "{Requirements}\n\nTEST CASE:\nFeature: {Feature}\nScenario: {Scenario}\nSteps: {Steps}\nExpected: {ExpectedResult}\n\nProvide BRIEF feedback:\nQuality: [ONE sentence max - either 'GOOD' or specific issue]\nCoverage: [Comma-separated requirement topics only]",
 

@@ -11,6 +11,7 @@ using Betalgo.Ranul.OpenAI;
 using Betalgo.Ranul.OpenAI.Managers;
 using Betalgo.Ranul.OpenAI.ObjectModels;
 using Betalgo.Ranul.OpenAI.ObjectModels.RequestModels;
+using Betalgo.Ranul.OpenAI.ObjectModels.ResponseModels;
 
 namespace AITestAnalyzer.Services
 {
@@ -49,7 +50,7 @@ namespace AITestAnalyzer.Services
         /// <returns>
         /// A tuple of the generated integration test cases and the total tokens consumed.
         /// </returns>
-        public async Task<(List<GeneratedTestCase> TestCases, int TokensUsed)> GenerateIntegrationTestsAsync(
+        public async Task<(List<GeneratedTestCase> TestCases, TokenUsage TokensUsed)> GenerateIntegrationTestsAsync(
             string requirementsMarkdown,
             List<IntegrationFlow> flows,
             List<GeneratedTestCase> allSectionTests,
@@ -86,7 +87,7 @@ namespace AITestAnalyzer.Services
             if (result == null || result.Choices.Count == 0 || result.Choices[0].Message.Content == null)
             {
                 Console.WriteLine("⚠️  GenerateIntegrationTestsAsync: API call failed.");
-                return (new List<GeneratedTestCase>(), 0);
+                return (new List<GeneratedTestCase>(), default);
             }
 
             if (result.Choices[0].FinishReason == "length")
@@ -94,7 +95,7 @@ namespace AITestAnalyzer.Services
                                   "Raise the ARCH token constant in Constants.cs.");
 
             var rawText = (result.Choices[0].Message.Content ?? string.Empty).Trim();
-            int tokens = result.Usage?.TotalTokens ?? 0;
+            TokenUsage tokens = ToTokenUsage(result.Usage);
             var testCases = ParseGeneratedTestCases(rawText);
 
             return (testCases, tokens);
@@ -184,7 +185,7 @@ namespace AITestAnalyzer.Services
         /// <returns>
         /// A tuple of the generated test cases and the total tokens consumed.
         /// </returns>
-        public async Task<(List<GeneratedTestCase> TestCases, int TokensUsed)> GenerateTestCasesForSectionAsync(
+        public async Task<(List<GeneratedTestCase> TestCases, TokenUsage TokensUsed)> GenerateTestCasesForSectionAsync(
             SectionTestPlan plan,
             string requirementsMarkdown,
             CancellationToken cancellationToken = default)
@@ -223,11 +224,11 @@ namespace AITestAnalyzer.Services
             {
                 Console.WriteLine($"⚠️  GenerateTestCasesForSectionAsync: " +
                                   $"API call failed for section '{plan.SectionName}'.");
-                return (new List<GeneratedTestCase>(), 0);
+                return (new List<GeneratedTestCase>(), default);
             }
 
             var rawText = (result.Choices[0].Message.Content ?? string.Empty).Trim();
-            int tokens = result.Usage?.TotalTokens ?? 0;
+            TokenUsage tokens = ToTokenUsage(result.Usage);
             int completionTokens = result.Usage?.CompletionTokens ?? 0;
             string finishReason = result.Choices[0].FinishReason ?? "unknown";
             var testCases = ParseGeneratedTestCases(rawText);
@@ -246,7 +247,7 @@ namespace AITestAnalyzer.Services
         /// <summary>
         /// QA MODE: Analyzes test quality without requirements
         /// </summary>
-        public async Task<(string quality, int tokens)> AnalyzeTestQualityAsync(TestCase testCase)
+        public async Task<(string quality, TokenUsage tokens)> AnalyzeTestQualityAsync(TestCase testCase)
         {
             string systemMessage = "You are an expert QA analyst. Assess test case quality. Be concise and actionable.";
             string userPrompt = $@"TEST CASE:
@@ -280,9 +281,9 @@ Be direct and actionable. Focus on: clarity, completeness, testability.";
 
             if (result == null || result.Choices.Count == 0 || result.Choices[0].Message.Content == null)
                 return ($"ERROR: OpenAI API call failed after {Constants.MAX_RETRIES} retries " +
-                            $"for test '{testCase.TestId}'. Check your API key and network connection.", 0);
+                            $"for test '{testCase.TestId}'. Check your API key and network connection.", default);
             string analysis = (result.Choices[0].Message.Content ?? string.Empty).Trim();
-            int tokens = result.Usage!.TotalTokens;
+            TokenUsage tokens = ToTokenUsage(result.Usage);
 
             string quality = analysis;
             if (quality.StartsWith("Quality:", StringComparison.OrdinalIgnoreCase))
@@ -291,13 +292,20 @@ Be direct and actionable. Focus on: clarity, completeness, testability.";
             return (quality, tokens);
         }
 
+        private static TokenUsage ToTokenUsage(UsageResponse? usage)
+        {
+            if (usage == null) return default;
+            // Output is taken as total minus prompt because CompletionTokens is nullable
+            return new TokenUsage(usage.PromptTokens, usage.TotalTokens - usage.PromptTokens);
+        }
+
         /// <summary>
         /// BA MODE: Analyzes test coverage against requirements and provides feedback on gaps
         /// </summary>
         /// <param name="testCase">Test case to analyze</param>
         /// <param name="requirements">List of requirements to validate against</param>
         /// <returns>Tuple containing (requirement feedback, coverage IDs, tokens)</returns>
-        public async Task<(string reqFeedback, List<string> coverageIds, int tokens)> AnalyzeCoverageAndFeedbackAsync(
+        public async Task<(string reqFeedback, List<string> coverageIds, TokenUsage tokens)> AnalyzeCoverageAndFeedbackAsync(
             TestCase testCase,
             List<ExtractedRequirement> requirements)
         {
@@ -353,9 +361,9 @@ FEEDBACK:
             if (result == null || result.Choices.Count == 0 || result.Choices[0].Message.Content == null)
                 return ($"ERROR: OpenAI API call failed after {Constants.MAX_RETRIES} retries " +
                         $"for test '{testCase.TestId}'. Check your API key and network connection.",
-                        new List<string>(), 0);
+                        new List<string>(), default);
             string response = (result.Choices[0].Message.Content ?? string.Empty).Trim();
-            int tokens = result.Usage!.TotalTokens;
+            TokenUsage tokens = ToTokenUsage(result.Usage);
 
             var (coverageIds, reqFeedback) = ParseCoverageResponse(response);
             return (reqFeedback, coverageIds, tokens);
@@ -486,7 +494,7 @@ FEEDBACK:
         /// Calls OpenAI using GenModel and GenSystemMessage/GenUserTemplate from PromptConfig.
         /// Parses pipe-delimited response into List of GeneratedTestCase.
         /// </summary>
-        public async Task<(List<GeneratedTestCase> TestCases, int Tokens)> GenerateTestCasesAsync(
+        public async Task<(List<GeneratedTestCase> TestCases, TokenUsage Tokens)> GenerateTestCasesAsync(
             string requirementsMarkdown,
             int targetCount)
         {
@@ -514,10 +522,10 @@ FEEDBACK:
             );
 
             if (result == null || result.Choices.Count == 0 || result.Choices[0].Message.Content == null)
-                return (new List<GeneratedTestCase>(), 0);
+                return (new List<GeneratedTestCase>(), default);
 
             string response = (result.Choices[0].Message.Content ?? string.Empty).Trim();
-            int tokens = result.Usage!.TotalTokens;
+            TokenUsage tokens = ToTokenUsage(result.Usage);
             var testCases = ParseGeneratedTestCases(response);
 
             return (testCases, tokens);
@@ -567,7 +575,7 @@ FEEDBACK:
         /// Calls OpenAI using GenModel and CritiqueSystemMessage/CritiqueUserTemplate.
         /// Parses pipe-delimited response into List of CritiqueResult.
         /// </summary>
-        public async Task<(List<CritiqueResult> Critiques, int Tokens)> CritiqueTestCasesAsync(
+        public async Task<(List<CritiqueResult> Critiques, TokenUsage Tokens)> CritiqueTestCasesAsync(
             List<GeneratedTestCase> testCases,
             string requirementsMarkdown)
         {
@@ -597,10 +605,10 @@ FEEDBACK:
             );
 
             if (result == null || result.Choices.Count == 0 || result.Choices[0].Message.Content == null)
-                return (new List<CritiqueResult>(), 0);
+                return (new List<CritiqueResult>(), default);
 
             string response = (result.Choices[0].Message.Content ?? string.Empty).Trim();
-            int tokens = result.Usage!.TotalTokens;
+            TokenUsage tokens = ToTokenUsage(result.Usage);
             var critiques = ParseCritiqueResults(response);
 
             return (critiques, tokens);
@@ -664,7 +672,7 @@ FEEDBACK:
         /// Calls OpenAI using GenModel and RefineSystemMessage/RefineUserTemplate.
         /// KEEP items returned unchanged. REVISE items improved. DROP items removed.
         /// </summary>
-        public async Task<(List<GeneratedTestCase> Refined, int Tokens)> RefineTestCasesAsync(
+        public async Task<(List<GeneratedTestCase> Refined, TokenUsage Tokens)> RefineTestCasesAsync(
             List<GeneratedTestCase> testCases,
             List<CritiqueResult> critiques,
             string requirementsMarkdown)
@@ -675,7 +683,7 @@ FEEDBACK:
             if (!hasChanges)
             {
                 Console.WriteLine("      ✅ All critiques are KEEP — skipping refinement pass.");
-                return (testCases, 0);
+                return (testCases, default);
             }
 
             string testCasesFormatted = FormatGeneratedTestCasesForPrompt(testCases);
@@ -707,11 +715,11 @@ FEEDBACK:
             if (result == null || result.Choices.Count == 0 || result.Choices[0].Message.Content == null)
             {
                 Console.WriteLine("⚠️  RefineTestCasesAsync: API call failed — returning original test cases.");
-                return (testCases, 0);
+                return (testCases, default);
             }
 
             string response = (result.Choices[0].Message.Content ?? string.Empty).Trim();
-            int tokens = result.Usage!.TotalTokens;
+            TokenUsage tokens = ToTokenUsage(result.Usage);
 
             // Parse refined output — increment PassNumber for revised items
             var refined = ParseGeneratedTestCases(response);
