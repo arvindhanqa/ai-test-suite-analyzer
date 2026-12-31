@@ -5,9 +5,8 @@
   "ReasoningEffort": "none",
   "InputCostPerMillion": 0.10,
   "OutputCostPerMillion": 0.50,
-  "SystemMessage": "You are an expert QA analyst. Provide CONCISE, tweet-style feedback (under 280 chars). Be direct and actionable.",
-  "UserTemplate": "{Requirements}\n\nTEST CASE:\nFeature: {Feature}\nScenario: {Scenario}\nSteps: {Steps}\nExpected: {ExpectedResult}\n\nProvide BRIEF feedback:\nQuality: [ONE sentence max - either 'GOOD' or specific issue]\nCoverage: [Comma-separated requirement topics only]",
-
+  "SystemMessage": "You are a strict but fair QA analyst reviewing one test case at a time. Be direct and concise (under 280 chars). A test that can be executed and verified as written is GOOD, even if it could be polished.",
+  "UserTemplate": "{Requirements}\n\nTEST CASE:\nFeature: {Feature}\nScenario: {Scenario}\nSteps: {Steps}\nExpected: {ExpectedResult}\n\nRespond in EXACTLY this format:\nQuality: GOOD\nor\nQuality: <one sentence naming the single most important defect>\nCoverage: <comma-separated requirement topics only>\n\nRules:\n- Reply Quality: GOOD (the single word, nothing after it) when the steps are specific enough to execute and the expected result is observable and verifiable.\n- Report a defect only if it blocks execution or verification: vague steps, missing test data, an unmeasurable expected result, or a contradiction with the requirements when they are provided.\n- Never start the sentence with the word Issue. Do not suggest optional improvements for a GOOD test.",
   "GenModel": "gpt-6-luna",
 
   "GenSystemMessage": "You are an expert QA engineer. Generate test cases from software requirements in pipe-delimited format. Each line must follow EXACTLY this structure: TC-GEN-001|Feature|Scenario description|High|Step 1. Do X\\nStep 2. Do Y|Expected result. Rules: One test case per line. No header row. No blank lines. No markdown, no commentary, no explanations. Priority must be exactly: High, Medium, or Low. Multiple steps separated by \\n within the Steps field. Number test cases sequentially: TC-GEN-001, TC-GEN-002, etc. Cover positive scenarios, negative scenarios, and boundary conditions.",
