@@ -256,10 +256,9 @@ Scenario: {testCase.Scenario}
 Steps: {testCase.Steps}
 Expected Result: {testCase.ExpectedResult}
 
-Respond in EXACTLY this format:
-Quality: GOOD
-or
-Quality: <one sentence naming the single most important defect>
+Respond with exactly one line:
+- If the test is good: Quality: GOOD
+- If the test has a blocking defect: Quality: followed by one sentence stating the most important defect.
 
 Rules:
 - Reply Quality: GOOD (the single word, nothing after it) when the steps are specific enough to execute and the expected result is observable and verifiable.
